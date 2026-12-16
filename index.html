@@ -45,7 +45,8 @@ h1{margin:0;font-size:34px;line-height:40px;font-weight:800;letter-spacing:-.03e
 .l1{font-size:17px;line-height:22px;font-weight:600}
 .l2{font-size:15px;line-height:20px;color:var(--mute)}
 .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.am{flex:none}
+.am{flex:none;white-space:nowrap}
+.orig{color:var(--mute);font-weight:500}
 .chev{flex:none;color:#A3A3AA}
 .empty{margin-top:56px;text-align:center;padding:0 8px}
 .empty h2{margin:0;font-size:22px;line-height:28px;font-weight:800}
@@ -121,6 +122,7 @@ h1{margin:0;font-size:34px;line-height:40px;font-weight:800;letter-spacing:-.03e
 .pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;-webkit-appearance:none;appearance:none}
 .pick:focus-within{box-shadow:inset 0 0 0 2px #2F6BEA;border-radius:16px}
 .hint{margin:8px 4px 0;font-size:13px;line-height:18px;color:var(--mute)}
+.hint:empty{display:none}
 .colors{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
 .colors button{width:44px;height:44px;border-radius:13px;font-size:17px;font-weight:800}
 .colors button[aria-pressed="true"]{box-shadow:0 0 0 2px #FFFFFF,0 0 0 4px var(--ink)}
@@ -283,6 +285,13 @@ var Core = (function () {
     return c.after ? s + ' ' + c.sym : c.sym + s;
   }
 
+  // Сума в гривнях: для гривень як є, для валют — за курсом (якщо він відомий).
+  function toUAH(amount, cur, rate) {
+    if (amount === null || amount === undefined || amount === '' || isNaN(amount)) return null;
+    if (cur === 'UAH') return Number(amount);
+    return rate > 0 ? Number(amount) * rate : null;
+  }
+
   function totals(list) {
     var by = {};
     list.forEach(function (x) {
@@ -319,7 +328,7 @@ var Core = (function () {
     DAY: DAY, MONTHS_NOM: MONTHS_NOM, MONTHS_GEN: MONTHS_GEN, WD_SHORT: WD_SHORT, WD_FULL: WD_FULL,
     parseYmd: parseYmd, ymd: ymd, today: today, dim: dim, occ: occ, nextDates: nextDates,
     datesBetween: datesBetween, plural: plural, daysWord: daysWord, diffDays: diffDays, relDays: relDays,
-    fmtShort: fmtShort, fmtLong: fmtLong, fmtDay: fmtDay, money: money, totals: totals, joinAnd: joinAnd,
+    fmtShort: fmtShort, fmtLong: fmtLong, fmtDay: fmtDay, money: money, toUAH: toUAH, totals: totals, joinAnd: joinAnd,
     periodLabel: periodLabel, periodNote: periodNote, stepDays: stepDays
   };
 })();
@@ -419,9 +428,100 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Core;
     try { localStorage.setItem(KEY, JSON.stringify(db)); stored = true; } catch (e) { /* ігноруємо */ }
   }
 
+  // ——— Курс валют ———
+
+  var RKEY = 'cykl.rates.v1';
+  var MONO_URL = 'https://api.monobank.ua/bank/currency';
+  var NBU_URL = 'https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json';
+  var SRC_NAMES = { mono: 'monobank', nbu: 'НБУ', manual: 'свій курс' };
+  function byRate() { return rates.src === 'manual' ? 'за твоїм курсом' : 'за курсом ' + SRC_NAMES[rates.src]; }
+
+  function loadRates() {
+    var r = null;
+    try { r = JSON.parse(localStorage.getItem(RKEY) || 'null'); } catch (e) { r = null; }
+    r = r && typeof r === 'object' ? r : {};
+    function pos(x) { x = Number(x); return isFinite(x) && x > 0 ? x : null; }
+    function auto(a) { return a && typeof a === 'object' ? { USD: pos(a.USD), EUR: pos(a.EUR), day: C.parseYmd(a.day) !== null ? a.day : null } : null; }
+    return {
+      src: ['mono', 'nbu', 'manual'].indexOf(r.src) >= 0 ? r.src : 'mono',
+      mono: auto(r.mono), nbu: auto(r.nbu),
+      manual: { USD: pos(r.manual && r.manual.USD), EUR: pos(r.manual && r.manual.EUR) }
+    };
+  }
+  var rates = loadRates();
+  function saveRates() { try { localStorage.setItem(RKEY, JSON.stringify(rates)); } catch (e) { /* ігноруємо */ } }
+
+  function rateOf(cur) {
+    if (cur === 'UAH') return 1;
+    var set = rates.src === 'manual' ? rates.manual : rates[rates.src];
+    return set && set[cur] ? set[cur] : null;
+  }
+
+  function fromMono(j) {
+    var out = {};
+    (Array.isArray(j) ? j : []).forEach(function (x) {
+      if (!x || x.currencyCodeB !== 980) return;
+      var v = Number(x.rateSell || x.rateCross);
+      if (x.currencyCodeA === 840 && v > 0) out.USD = v;
+      if (x.currencyCodeA === 978 && v > 0) out.EUR = v;
+    });
+    return out;
+  }
+
+  function fromNbu(j) {
+    var out = {};
+    (Array.isArray(j) ? j : []).forEach(function (x) {
+      var v = Number(x && x.rate);
+      if (x && x.cc === 'USD' && v > 0) out.USD = v;
+      if (x && x.cc === 'EUR' && v > 0) out.EUR = v;
+    });
+    return out;
+  }
+
+  var fetching = false;
+  // Курс оновлюється раз на день (або кнопкою); без інтернету лишається останній відомий.
+  function refreshRates(force) {
+    if (rates.src === 'manual' || fetching || typeof fetch !== 'function') return;
+    var src = rates.src, have = rates[src];
+    if (!force && have && have.USD && have.day === C.ymd(now())) return;
+    fetching = true;
+    ui.rateErr = false;
+    fetch(src === 'mono' ? MONO_URL : NBU_URL, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (j) {
+        var got = src === 'mono' ? fromMono(j) : fromNbu(j);
+        if (!got.USD) throw new Error('no rate');
+        rates[src] = { USD: got.USD, EUR: got.EUR || null, day: C.ymd(now()) };
+        saveRates();
+      })
+      .catch(function () { ui.rateErr = true; })
+      .then(function () {
+        fetching = false;
+        var r = route();
+        if (r === 'backup' || r === 'restore') {
+          var ri = document.getElementById('f-rinfo');
+          if (ri) ri.textContent = rateInfo();
+        } else if (!ui.form) {
+          render();
+        }
+      });
+  }
+
+  function rateInfo() {
+    var u = rateOf('USD'), e = rateOf('EUR');
+    var pair = [u ? '$1 = ' + C.money(u, 'UAH') : '', e ? '€1 = ' + C.money(e, 'UAH') : ''].filter(Boolean).join(' · ');
+    if (rates.src === 'manual') return pair ? 'Твій курс: ' + pair : 'Впиши курс — суми в доларах і євро порахую в гривнях.';
+    if (fetching) return 'Оновлюю курс…';
+    if (!u) return ui.rateErr ? 'Не вдалося завантажити курс — перевір інтернет.' : 'Курс ще не завантажено.';
+    var d = C.parseYmd(rates[rates.src].day);
+    return pair + ' · ' + SRC_NAMES[rates.src] + (d !== null ? ', ' + C.fmtDay(d) : '') + (ui.rateErr ? ' (не оновився — показую останній)' : '');
+  }
+
+  function rateInput(v) { return v ? String(Math.round(v * 100) / 100).replace('.', ',') : ''; }
+
   var ui = {
     cal: 0, sel: null, selCal: 0, form: null, confirmDel: false,
-    restoreText: '', restoreArmed: false, msg: '', msgKind: '', copyMsg: '', copyKind: ''
+    restoreText: '', restoreArmed: false, msg: '', msgKind: '', copyMsg: '', copyKind: '', rateErr: false
   };
   var app = document.getElementById('app');
 
@@ -440,6 +540,34 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Core;
     var p = pal(s);
     return '<span class="tile' + (size ? ' ' + size : '') + '" style="background:' + p.bg + ';color:' + p.fg + '" aria-hidden="true">' + esc(letter(s.name)) + '</span>';
   }
+  // «$7 ≈ 320 ₴»: оригінал сірим, гривні — головне.
+  function amountText(s) {
+    var m = C.money(s.amount, s.cur);
+    if (!m || s.cur === 'UAH') return m;
+    var u = C.toUAH(s.amount, s.cur, rateOf(s.cur));
+    return u === null ? m : m + ' ≈ ' + C.money(Math.round(u), 'UAH');
+  }
+  function amountHtml(s) {
+    var m = C.money(s.amount, s.cur);
+    if (!m) return '—';
+    if (s.cur === 'UAH') return esc(m);
+    var u = C.toUAH(s.amount, s.cur, rateOf(s.cur));
+    return u === null ? esc(m) : '<span class="orig">' + esc(m) + '</span> ≈ ' + esc(C.money(Math.round(u), 'UAH'));
+  }
+  function rateNote(s) {
+    if (s.cur === 'UAH' || s.amount === null) return '';
+    var r = rateOf(s.cur);
+    return r ? 'Гривні — ' + byRate() + ': ' + C.money(1, s.cur) + ' = ' + C.money(r, 'UAH') + '.' : '';
+  }
+  function convHint(f) {
+    if (!f || f.cur === 'UAH') return '';
+    var raw = String(f.amount || '').replace(/\s/g, '').replace(',', '.'), a = Number(raw);
+    if (!raw || !isFinite(a) || a <= 0) return '';
+    var r = rateOf(f.cur);
+    if (!r) return 'Курс ще не завантажено — гривні порахую, щойно він буде.';
+    return '≈ ' + C.money(Math.round(a * r), 'UAH') + ' ' + byRate() + ' (' + C.money(1, f.cur) + ' = ' + C.money(r, 'UAH') + ')';
+  }
+
   function bar(l, r) { return '<nav class="bar">' + l + (r || '<span></span>') + '</nav>'; }
   var BACK = '<a class="bar-l" href="#">' + I.back + '<span>Підписки</span></a>';
 
@@ -462,6 +590,15 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Core;
     var head = 'До кінця ' + C.MONTHS_GEN[m];
     if (!any) return head + ' оплат немає';
     if (!due.length) return head + ' все оплачено';
+    var sum = 0, conv = false, ok = true, counted = 0;
+    due.forEach(function (x) {
+      if (x.amount === null) return;
+      var u = C.toUAH(x.amount, x.cur, rateOf(x.cur));
+      if (u === null) { ok = false; return; }
+      sum += u; counted++;
+      if (x.cur !== 'UAH') conv = true;
+    });
+    if (ok && counted) return head + (conv ? ' ≈ ' : ' — ') + C.money(Math.round(sum), 'UAH');
     var tot = C.totals(due);
     if (!tot.length) return head + ' — ' + due.length + ' ' + C.plural(due.length, 'оплата', 'оплати', 'оплат');
     return head + ' — ' + C.joinAnd(tot);
@@ -470,7 +607,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Core;
   function homeView(cal) {
     return '<main class="screen home">' +
       '<header class="top"><div><h1>Підписки</h1><p class="sub">' + esc(summary()) + '</p></div>' +
-      '<a class="icon-btn" href="#backup" aria-label="Резервна копія">' + I.more + '</a></header>' +
+      '<a class="icon-btn" href="#backup" aria-label="Налаштування">' + I.more + '</a></header>' +
       '<nav class="seg" aria-label="Вигляд">' +
       '<a href="#"' + (cal ? '' : ' aria-current="page"') + '>' + I.list + '<span>Список</span></a>' +
       '<a href="#calendar"' + (cal ? ' aria-current="page"' : '') + '>' + I.cal + '<span>Календар</span></a></nav>' +
@@ -507,7 +644,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Core;
     var rel = paid ? 'оплачено' : C.relDays(nt, t);
     var cls = paid ? 'ok' : (k <= 3 ? 'hot' : '');
     return '<a class="row" href="#sub-' + esc(s.id) + '">' + tile(s) +
-      '<span class="rt"><span class="l1"><span class="nm">' + esc(s.name) + '</span><span class="am">' + esc(C.money(s.amount, s.cur) || '—') + '</span></span>' +
+      '<span class="rt"><span class="l1"><span class="nm">' + esc(s.name) + '</span><span class="am">' + amountHtml(s) + '</span></span>' +
       '<span class="l2"><span>' + C.fmtShort(nt) + '</span><span class="' + cls + '">' + rel + '</span></span></span>' + I.chev + '</a>';
   }
 
@@ -521,7 +658,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Core;
   function emptyView() {
     return '<div class="empty"><h2>Поки порожньо</h2>' +
       '<p>Додай першу підписку — дати наступних оплат програма порахує сама.</p>' +
-      '<a class="link" href="#backup">Маєш код з резервної копії? Встав його</a></div>';
+      '<a class="link" href="#restore">Маєш код з резервної копії? Встав його</a></div>';
   }
 
   function calView() {
@@ -565,7 +702,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Core;
         var c = paid ? 'ok' : (k >= 0 && k <= 3 ? 'hot' : '');
         return '<a class="drow" href="#sub-' + esc(s.id) + '">' + tile(s, 'sm') +
           '<span class="rt"><span class="nm">' + esc(s.name) + '</span><span class="rel ' + c + '">' + rel + '</span></span>' +
-          '<span class="am">' + esc(C.money(s.amount, s.cur) || '—') + '</span></a>';
+          '<span class="am">' + amountHtml(s) + '</span></a>';
       }).join('');
     } else {
       panel += '<p class="none">Цього дня оплат немає</p>';
@@ -586,7 +723,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Core;
     var s = byId(id);
     if (!s) return homeView(false);
     var t = now(), nd = C.nextDates(s, t, 4);
-    var meta = [C.money(s.amount, s.cur), C.periodLabel(s)].filter(Boolean).join(' · ');
+    var meta = [amountText(s), C.periodLabel(s)].filter(Boolean).join(' · ');
     var head = bar(BACK, '<a class="bar-r" href="#edit-' + esc(s.id) + '">Змінити</a>') +
       '<header class="hero">' + tile(s, 'lg') + '<div><h1>' + esc(s.name) + '</h1><p>' + esc(meta) + '</p></div></header>';
     if (!nd.length) {
@@ -596,7 +733,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Core;
     var nt = nd[0], paid = s.paid === C.ymd(nt), k = C.diffDays(nt, t);
     var rel = paid ? 'Оплачено' : C.relDays(nt, t);
     var cls = paid ? 'ok' : (k <= 3 ? 'hot' : '');
-    var note = C.periodNote(s);
+    var note = [C.periodNote(s), rateNote(s)].filter(Boolean).join(' ');
     return '<main class="screen">' + head +
       '<section class="panel big-panel"><div class="caps">Наступна оплата</div><div class="big">' + C.fmtLong(nt) + '</div>' +
       '<div class="rel ' + cls + '">' + rel + '</div></section>' +
@@ -662,6 +799,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Core;
       '<label class="field" for="f-name"><span class="fl">Назва</span><input id="f-name" type="text" autocomplete="off" autocapitalize="sentences" maxlength="40" placeholder="Напр. Netflix" value="' + esc(f.name) + '"></label>' +
       '<div class="field"><label class="fl" for="f-amount">Сума</label><input id="f-amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0" value="' + esc(f.amount) + '">' +
       '<div class="cur" role="group" aria-label="Валюта">' + curBtns + '</div></div></div>' +
+      '<p class="hint" id="f-conv">' + esc(convHint(f)) + '</p>' +
       (ui.msg ? '<p class="msg ' + ui.msgKind + '" role="alert">' + esc(ui.msg) + '</p>' : '') +
       '<h2 class="gh">Як часто платиш</h2><div class="fg">' + opts + every + '</div>' +
       '<div class="fg"><label class="field pick" for="f-anchor"><span class="fl wide">Наступна оплата</span>' +
@@ -675,10 +813,25 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Core;
 
   // ——— Резервна копія ———
 
+  function ratesSection() {
+    var src = rates.src;
+    var opts = [['mono', 'monobank', 'курс для карток'], ['nbu', 'НБУ', 'офіційний'], ['manual', 'Свій курс', 'впишеш сам']].map(function (o) {
+      var on = src === o[0];
+      return '<button class="opt" data-act="rsrc" data-val="' + o[0] + '" aria-pressed="' + on + '"><span><b>' + o[1] + '</b><span class="mute"> · ' + o[2] + '</span></span>' + (on ? I.check : '') + '</button>';
+    }).join('');
+    var manual = src !== 'manual' ? '' :
+      '<label class="field" for="f-rusd"><span class="fl wide">Долар, $1 =</span><input id="f-rusd" class="num" type="text" inputmode="decimal" autocomplete="off" placeholder="0" value="' + esc(rateInput(rates.manual.USD)) + '"><span class="unit">₴</span></label>' +
+      '<label class="field" for="f-reur"><span class="fl wide">Євро, €1 =</span><input id="f-reur" class="num" type="text" inputmode="decimal" autocomplete="off" placeholder="0" value="' + esc(rateInput(rates.manual.EUR)) + '"><span class="unit">₴</span></label>';
+    return '<h2 class="gh">Курс валют</h2><div class="fg">' + opts + manual + '</div>' +
+      '<p class="hint" id="f-rinfo">' + esc(rateInfo()) + '</p>' +
+      (src === 'manual' ? '' : '<button class="btn-soft wide" data-act="rrefresh">Оновити курс</button>');
+  }
+
   function backupView() {
     var code = JSON.stringify({ v: 1, subs: db.subs });
     return '<main class="screen form">' + bar(BACK, '') +
-      '<h1 class="ft">Резервна копія</h1>' +
+      '<h1 class="ft">Налаштування</h1>' + ratesSection() +
+      '<h2 class="gh">Резервна копія</h2>' +
       '<p class="text">Підписки зберігаються тільки на цьому телефоні. Скопіюй код і збережи його, наприклад, у Нотатках — з ним усе відновиться після перевстановлення чи на новому телефоні.</p>' +
       '<button class="btn-soft wide" data-act="copy">Скопіювати код</button>' +
       (ui.copyMsg ? '<p class="msg ' + ui.copyKind + '" role="status">' + esc(ui.copyMsg) + '</p>' : '') +
@@ -687,7 +840,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Core;
       '<textarea id="f-restore" class="ta" placeholder="Встав сюди код" aria-label="Код для відновлення">' + esc(ui.restoreText) + '</textarea>' +
       '<button class="btn-soft wide" data-act="restore">' + (ui.restoreArmed ? 'Так, замінити підписки' : 'Відновити підписки') + '</button>' +
       (ui.msg ? '<p class="msg ' + ui.msgKind + '" role="alert">' + esc(ui.msg) + '</p>' : '') +
-      (isStandalone() ? '' : '<h2 class="gh">Іконка на екрані «Додому»</h2><p class="text">Відкрий програму в Safari → «Поділитися» → «На екран „Додому“». Далі вона запускається як звичайний застосунок і працює без інтернету.</p>') +
+      (isStandalone() ? '' : '<h2 class="gh">Іконка на екрані «Додому»</h2><p class="text">Відкрий програму в Safari → «Поділитися» → «На екран „Додому“». Далі вона запускається як звичайний застосунок.</p>') +
       '</main>';
   }
 
@@ -699,7 +852,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Core;
     else if (r.indexOf('edit-') === 0) {
       var s = byId(r.slice(5));
       html = s ? formView(r, s) : homeView(false);
-    } else if (r === 'backup') html = backupView();
+    } else if (r === 'backup' || r === 'restore') html = backupView();
     else html = homeView(false);
     app.innerHTML = html;
   }
@@ -798,6 +951,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Core;
     else if (act === 'del-yes') doDelete();
     else if (act === 'copy') doCopy();
     else if (act === 'restore') doRestore();
+    else if (act === 'rsrc') { rates.src = val; saveRates(); ui.rateErr = false; refreshRates(false); render(); }
+    else if (act === 'rrefresh') { refreshRates(true); var ri = document.getElementById('f-rinfo'); if (ri) ri.textContent = rateInfo(); }
   });
 
   function updAnchor() {
@@ -810,6 +965,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Core;
   document.addEventListener('input', function (e) {
     var id = e.target.id, f = ui.form;
     if (id === 'f-restore') { ui.restoreText = e.target.value; ui.restoreArmed = false; return; }
+    if (id === 'f-rusd' || id === 'f-reur') {
+      var v = Number(String(e.target.value).replace(/\s/g, '').replace(',', '.'));
+      rates.manual[id === 'f-rusd' ? 'USD' : 'EUR'] = isFinite(v) && v > 0 ? v : null;
+      saveRates();
+      var ri = document.getElementById('f-rinfo');
+      if (ri) ri.textContent = rateInfo();
+      return;
+    }
     if (!f) return;
     if (id === 'f-name') {
       f.name = e.target.value;
@@ -817,6 +980,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Core;
       Array.prototype.forEach.call(document.querySelectorAll('.colors button'), function (b) { b.textContent = L; });
     } else if (id === 'f-amount') {
       f.amount = e.target.value;
+      var cv = document.getElementById('f-conv');
+      if (cv) cv.textContent = convHint(f);
     } else if (id === 'f-every') {
       f.every = e.target.value;
       var u = document.getElementById('f-every-u');
@@ -842,15 +1007,18 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Core;
   window.addEventListener('hashchange', function () {
     var r = route();
     if (!ui.form || ui.form.route !== r) { ui.form = null; ui.confirmDel = false; }
-    if (r !== 'backup') { ui.restoreArmed = false; ui.copyMsg = ''; }
+    if (r !== 'backup' && r !== 'restore') { ui.restoreArmed = false; ui.copyMsg = ''; }
     ui.msg = '';
     render();
     window.scrollTo(0, 0);
+    if (r === 'restore') focusId('f-restore');
   });
 
-  // Після півночі дати мають оновитися самі.
+  // Після півночі дати мають оновитися самі; курс — раз на день.
   document.addEventListener('visibilitychange', function () {
-    if (!document.hidden && !ui.form && route() !== 'backup') render();
+    if (document.hidden) return;
+    refreshRates(false);
+    if (!ui.form && route() !== 'backup' && route() !== 'restore') render();
   });
 
   // ——— Запуск ———
@@ -864,6 +1032,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Core;
     if (d.form && d.form.route === route()) ui.form = d.form;
     if (!stored && db.subs.length) save();
     render();
+    if (route() === 'restore') focusId('f-restore');
+    refreshRates(false);
   }
 
   if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});

@@ -1,0 +1,14 @@
+{
+  "name": "Цикл — підписки",
+  "short_name": "Цикл",
+  "description": "Коли й скільки платити за підписки",
+  "lang": "uk",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
+  "icons": [
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

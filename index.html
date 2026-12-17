@@ -1,34 +1,64 @@
 <!DOCTYPE html>
-<html lang="uk" style="background:#000000">
+<html lang="uk">
 <head>
 <meta charset="utf-8">
 <title>Цикл</title>
-<meta name="claude:search" content="Трекер підписок для iPhone у темному стилі рідкого скла: сума до кінця місяця великими точковими цифрами, як на LED-табло, картки найближчих оплат, список із логотипами сервісів і календар, де під числом видно логотип того, хто спише гроші. Форма з сумою, валютою й періодом — щомісяця, кожні 4 тижні чи щороку, гривні за курсом monobank чи НБУ. Схоже на нагадувалку про рахунки.">
+<meta name="claude:search" content="Трекер підписок для iPhone у стилі рідкого скла, у світлій і темній темі, як на айфоні: сума до кінця місяця великими точковими цифрами, як на LED-табло, картки найближчих оплат, список із логотипами сервісів і календар, де під числом видно логотип того, хто спише гроші. Форма з сумою, валютою й періодом — щомісяця, кожні 4 тижні чи щороку, гривні за курсом monobank чи НБУ. Схоже на нагадувалку про рахунки.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#000000">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F2F2F7">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+<meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Цикл">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>try{var t=localStorage.getItem('cykl.theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-ct',t)}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" type="image/png" href="icon.png">
 <style>
-/* Цикл. Темне «рідке скло» (як Liquid Glass в iOS) поверх чорного. Сірі — системна палітра iOS,
-   колір дають лише логотипи й один помаранчевий акцент для «скоро». Головні числа — точками, як на LED-табло. */
-:root{color-scheme:dark;--bg:#000000;--g6:#1C1C1E;--g5:#2C2C2E;--g4:#3A3A3C;--g3:#48484A;--g2:#636366;--g1:#8E8E93;
-  --ink:#FFFFFF;--ink2:rgba(235,235,245,.62);--ink3:rgba(235,235,245,.32);--sep:rgba(84,84,88,.6);
-  --acc:#FF9F0A;--ok:#30D158;--bad:#FF453A;
-  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+/* Цикл. «Рідке скло» (як Liquid Glass в iOS) у двох темах — світлій і темній, як на айфоні.
+   Сірі — системна палітра iOS, колір дають лише логотипи й один помаранчевий акцент для «скоро».
+   Головні числа — точками, як на LED-табло. */
+:root{color-scheme:light dark;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  /* темна */
+  --bg:#000000;--ink:#FFFFFF;--inv:#000000;--ink2:rgba(235,235,245,.62);--ink3:rgba(235,235,245,.32);--sep:rgba(84,84,88,.6);
+  --acc:#FF9F0A;--acc-text:#FF9F0A;--acc-ink:#000000;--ok:#30D158;--bad:#FF453A;
+  --gl-top:rgba(255,255,255,.10);--gl-bot:rgba(255,255,255,.04);--edge:rgba(255,255,255,.18);--edge-hi:rgba(255,255,255,.16);
+  --fill1:rgba(255,255,255,.08);--fill2:rgba(255,255,255,.14);--fill3:rgba(255,255,255,.24);
+  --float:0 10px 30px rgba(0,0,0,.5);--fade:rgba(0,0,0,.82);--dot-off:rgba(255,255,255,.08);
+  --ring:#232325;--more:#3A3A3C;--out:#48484A;--logo-edge:transparent;--tabs-tint:rgba(28,28,30,.4);
+  --bgimg:radial-gradient(110% 55% at 8% -8%,rgba(142,142,147,.30),transparent 62%),
+    radial-gradient(80% 45% at 108% 36%,rgba(99,99,102,.20),transparent 60%),
+    radial-gradient(90% 45% at -6% 102%,rgba(72,72,74,.28),transparent 60%),#000000}
+/* світла: так само, як iOS у світлій темі */
+@media (prefers-color-scheme:light){:root:not([data-ct="dark"]){
+  --bg:#F2F2F7;--ink:#000000;--inv:#FFFFFF;--ink2:rgba(60,60,67,.62);--ink3:rgba(60,60,67,.32);--sep:rgba(60,60,67,.18);
+  --acc:#FF9500;--acc-text:#B25000;--acc-ink:#FFFFFF;--ok:#248A3D;--bad:#D70015;
+  --gl-top:rgba(255,255,255,.82);--gl-bot:rgba(255,255,255,.58);--edge:rgba(0,0,0,.07);--edge-hi:#FFFFFF;
+  --fill1:rgba(0,0,0,.05);--fill2:rgba(0,0,0,.08);--fill3:rgba(0,0,0,.14);
+  --float:0 10px 30px rgba(0,0,0,.12);--fade:rgba(242,242,247,.9);--dot-off:rgba(0,0,0,.07);
+  --ring:#F9F9FB;--more:#D1D1D6;--out:#C7C7CC;--logo-edge:rgba(0,0,0,.10);--tabs-tint:rgba(255,255,255,.35);
+  --bgimg:radial-gradient(110% 55% at 8% -8%,rgba(255,255,255,.95),transparent 62%),
+    radial-gradient(80% 45% at 108% 36%,rgba(209,209,214,.55),transparent 60%),
+    radial-gradient(90% 45% at -6% 102%,rgba(199,199,204,.45),transparent 60%),#F2F2F7}}
+:root[data-ct="light"]{color-scheme:light;
+  --bg:#F2F2F7;--ink:#000000;--inv:#FFFFFF;--ink2:rgba(60,60,67,.62);--ink3:rgba(60,60,67,.32);--sep:rgba(60,60,67,.18);
+  --acc:#FF9500;--acc-text:#B25000;--acc-ink:#FFFFFF;--ok:#248A3D;--bad:#D70015;
+  --gl-top:rgba(255,255,255,.82);--gl-bot:rgba(255,255,255,.58);--edge:rgba(0,0,0,.07);--edge-hi:#FFFFFF;
+  --fill1:rgba(0,0,0,.05);--fill2:rgba(0,0,0,.08);--fill3:rgba(0,0,0,.14);
+  --float:0 10px 30px rgba(0,0,0,.12);--fade:rgba(242,242,247,.9);--dot-off:rgba(0,0,0,.07);
+  --ring:#F9F9FB;--more:#D1D1D6;--out:#C7C7CC;--logo-edge:rgba(0,0,0,.10);--tabs-tint:rgba(255,255,255,.35);
+  --bgimg:radial-gradient(110% 55% at 8% -8%,rgba(255,255,255,.95),transparent 62%),
+    radial-gradient(80% 45% at 108% 36%,rgba(209,209,214,.55),transparent 60%),
+    radial-gradient(90% 45% at -6% 102%,rgba(199,199,204,.45),transparent 60%),#F2F2F7}
+:root[data-ct="dark"]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg)}
 body{margin:0;min-height:100%;color:var(--ink);font:400 17px/1.3 var(--font);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;overflow-x:clip}
-/* Світло за склом: на чистому чорному скло не видно */
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
-  radial-gradient(110% 55% at 8% -8%,rgba(142,142,147,.30),transparent 62%),
-  radial-gradient(80% 45% at 108% 36%,rgba(99,99,102,.20),transparent 60%),
-  radial-gradient(90% 45% at -6% 102%,rgba(72,72,74,.28),transparent 60%),var(--bg)}
+/* Світло за склом: на рівному тлі скло не видно */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--bgimg)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 a{color:inherit;text-decoration:none}
 button,input,textarea{font:inherit;color:inherit}
@@ -40,12 +70,12 @@ h1{font-size:34px;line-height:41px;font-weight:700;letter-spacing:.01em}
 .screen{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 124px) max(16px,env(safe-area-inset-left,0px))}
 
 /* Скло: напівпрозора заливка, розмиття того, що позаду, і світлий край згори */
-.glass{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.04));-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.18),inset 0 1px 0 rgba(255,255,255,.16)}
+.glass{position:relative;background:linear-gradient(180deg,var(--gl-top),var(--gl-bot));-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);box-shadow:inset 0 0 0 .5px var(--edge),inset 0 1px 0 var(--edge-hi)}
 .sh{margin:28px 4px 10px;font-size:20px;line-height:25px;font-weight:700}
 
 .gbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;font-size:16px;font-weight:600}
 .gbtn.circ{width:40px;border-radius:50%}
-.gbtn.circ.sm{width:34px;height:34px;background:rgba(255,255,255,.08)}
+.gbtn.circ.sm{width:34px;height:34px;background:var(--fill1)}
 .gbtn.pill{padding:0 16px;border-radius:999px}
 .gbtn.wide{display:flex;width:100%;height:50px;margin-top:14px}
 .gbtn.danger{color:var(--bad)}
@@ -57,9 +87,9 @@ h1{font-size:34px;line-height:41px;font-weight:700;letter-spacing:.01em}
 .hc-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .hc-l{font-size:15px;line-height:20px;color:var(--ink2)}
 .stack{display:flex;flex:none}
-.stack>*{box-shadow:0 0 0 2px #232325}
+.stack>*{box-shadow:0 0 0 2px var(--ring)}
 .stack>*+*{margin-left:-8px}
-.more{height:26px;min-width:26px;padding:0 6px;border-radius:13px;display:grid;place-items:center;background:var(--g4);font-size:12px;font-weight:600}
+.more{height:26px;min-width:26px;padding:0 6px;border-radius:13px;display:grid;place-items:center;background:var(--more);font-size:12px;font-weight:600}
 .hc-num{display:flex;align-items:flex-end;gap:10px;margin-top:16px}
 .hc-u{padding-bottom:1px;font-size:22px;line-height:24px;font-weight:600;color:var(--ink2)}
 .hc-bot{display:flex;justify-content:space-between;gap:12px;margin-top:16px;padding-top:12px;border-top:.5px solid var(--sep);font-size:15px;color:var(--ink2)}
@@ -68,7 +98,7 @@ h1{font-size:34px;line-height:41px;font-weight:700;letter-spacing:.01em}
 /* Числа точками */
 .dm{display:block;flex:none;color:var(--ink)}
 .dm circle{fill:currentColor}
-.dm .off{fill:rgba(255,255,255,.08)}
+.dm .off{fill:var(--dot-off)}
 
 /* «Найближчі»: картки, що гортаються вбік */
 .cards{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:0 16px 4px;scroll-snap-type:x mandatory;scrollbar-width:none}
@@ -79,7 +109,7 @@ h1{font-size:34px;line-height:41px;font-weight:700;letter-spacing:.01em}
 .c-nm{margin-top:14px;font-size:17px;line-height:22px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .c-meta{margin-top:2px;font-size:13px;line-height:18px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .st{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px;line-height:18px;font-weight:600;color:var(--ink2)}
-.st i{width:7px;height:7px;flex:none;border-radius:50%;background:var(--g1)}
+.st i{width:7px;height:7px;flex:none;border-radius:50%;background:#8E8E93}
 .st.hot{color:var(--ink)}
 .st.hot i{background:var(--acc)}
 .st.ok{color:var(--ok)}
@@ -103,6 +133,7 @@ h1{font-size:34px;line-height:41px;font-weight:700;letter-spacing:.01em}
 .tile.lg{width:64px;height:64px;border-radius:18px;font-size:28px}
 .tile.round{border-radius:50%}
 .tile.logo{background:#FFFFFF;color:transparent}
+.tile.logo::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 .5px var(--logo-edge);pointer-events:none}
 .tile.logo img{position:absolute;left:15%;top:15%;width:70%;height:70%;object-fit:contain}
 .tile.xs.logo img,.tile.sm.logo img{left:12%;top:12%;width:76%;height:76%}
 .tile.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -110,20 +141,20 @@ h1{font-size:34px;line-height:41px;font-weight:700;letter-spacing:.01em}
 .empty{margin-top:16px;padding:22px;border-radius:26px}
 .empty h2{font-size:22px;line-height:28px;font-weight:700}
 .empty p{margin:8px 0 0;font-size:15px;line-height:21px;color:var(--ink2)}
-.link{display:inline-block;margin-top:10px;padding:8px 0;font-weight:600;color:var(--acc)}
+.link{display:inline-block;margin-top:10px;padding:8px 0;font-weight:600;color:var(--acc-text)}
 
 /* Плаваюча панель знизу, як в iOS 26 */
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;align-items:center;gap:10px;padding:0 max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 14px) max(16px,env(safe-area-inset-left,0px));pointer-events:none}
 .dock>*{pointer-events:auto}
-/* Знизу контент м'яко темнішає під панеллю, щоб текст не лізв крізь скло */
-.dock::before{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(100% + 44px);background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.82) 60%);pointer-events:none;z-index:-1}
-.tabs{display:flex;padding:4px;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.05)),rgba(28,28,30,.4);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.18),inset 0 1px 0 rgba(255,255,255,.16),0 10px 30px rgba(0,0,0,.5)}
+/* Знизу контент м'яко зникає під панеллю, щоб текст не лізв крізь скло */
+.dock::before{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(100% + 44px);background:linear-gradient(to bottom,transparent,var(--fade) 60%);pointer-events:none;z-index:-1}
+.tabs{display:flex;padding:4px;border-radius:999px;background:linear-gradient(180deg,var(--gl-top),var(--gl-bot)),var(--tabs-tint);box-shadow:inset 0 0 0 .5px var(--edge),inset 0 1px 0 var(--edge-hi),var(--float)}
 .tabs a{height:46px;padding:0 18px;display:flex;align-items:center;gap:8px;border-radius:999px;font-size:15px;font-weight:600;color:var(--ink2)}
-.tabs a[aria-current]{background:rgba(255,255,255,.16);color:var(--ink)}
-.fab{width:54px;height:54px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#000000;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.tabs a[aria-current]{background:var(--fill2);color:var(--ink)}
+.fab{width:54px;height:54px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--inv);box-shadow:var(--float)}
 .fab svg{width:24px;height:24px}
-.cta{width:100%;max-width:440px;height:54px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;background:var(--ink);color:#000000;font-size:17px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.5)}
-.cta.done{background:rgba(48,209,88,.16);color:var(--ok);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);box-shadow:inset 0 0 0 .5px rgba(48,209,88,.55),0 10px 30px rgba(0,0,0,.5)}
+.cta{width:100%;max-width:440px;height:54px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;background:var(--ink);color:var(--inv);font-size:17px;font-weight:600;box-shadow:var(--float)}
+.cta.done{background:linear-gradient(180deg,var(--gl-top),var(--gl-bot));color:var(--ok);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);box-shadow:inset 0 0 0 1px var(--ok),var(--float)}
 
 /* Календар */
 .cal{margin-top:14px;padding:12px 8px 10px;border-radius:26px}
@@ -136,11 +167,11 @@ h1{font-size:34px;line-height:41px;font-weight:700;letter-spacing:.01em}
 .d .n{width:26px;height:26px;display:grid;place-items:center;border-radius:50%;line-height:1}
 .d .lg{display:flex;align-items:center;gap:2px}
 .d .plus{font-size:10px;font-weight:600;color:var(--ink2)}
-.d.out{color:var(--g3);font-weight:400}
+.d.out{color:var(--out);font-weight:400}
 .d.past{color:var(--ink3);font-weight:400}
 .d.past .lg{opacity:.45}
-.d.today .n{background:var(--acc);color:#000000;font-weight:700}
-.d.sel{background:rgba(255,255,255,.14)}
+.d.today .n{background:var(--acc);color:var(--acc-ink);font-weight:700}
+.d.sel{background:var(--fill2)}
 .none{margin:0 4px;font-size:15px;color:var(--ink2)}
 
 /* Деталі */
@@ -166,7 +197,7 @@ h1{font-size:34px;line-height:41px;font-weight:700;letter-spacing:.01em}
 .brands::-webkit-scrollbar{display:none}
 .brands:empty{display:none}
 .chip{flex:none;display:flex;align-items:center;gap:8px;height:40px;padding:0 14px 0 7px;border-radius:999px;font-size:15px;font-weight:600;white-space:nowrap}
-.chip[aria-pressed="true"]{background:rgba(255,255,255,.24)}
+.chip[aria-pressed="true"]{background:var(--fill3)}
 .form .group{margin-top:16px}
 .form .sh+.group{margin-top:0}
 .form .group.gap{margin-top:12px}
@@ -177,11 +208,11 @@ h1{font-size:34px;line-height:41px;font-weight:700;letter-spacing:.01em}
 .field input{flex:1;height:50px;border:0;padding:0;background:transparent;text-align:right;font-size:17px;font-weight:600;outline:none}
 .field input::placeholder{color:var(--ink3);font-weight:400}
 .field input:focus-visible{box-shadow:inset 0 -2px 0 var(--acc)}
-.field input.num{flex:none;width:84px;height:36px;border-radius:10px;background:rgba(255,255,255,.08);text-align:center}
+.field input.num{flex:none;width:84px;height:36px;border-radius:10px;background:var(--fill1);text-align:center}
 .unit{min-width:40px;color:var(--ink2)}
-.cur{display:flex;padding:3px;margin-right:-8px;border-radius:999px;background:rgba(255,255,255,.08)}
+.cur{display:flex;padding:3px;margin-right:-8px;border-radius:999px;background:var(--fill1)}
 .cur button{width:38px;height:32px;border-radius:999px;font-size:15px;font-weight:600;color:var(--ink2)}
-.cur button[aria-pressed="true"]{background:var(--ink);color:#000000}
+.cur button[aria-pressed="true"]{background:var(--ink);color:var(--inv)}
 .opt{width:100%;min-height:58px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;text-align:left}
 .opt>span{display:flex;flex-direction:column}
 .opt b{font-size:17px;line-height:22px;font-weight:600}
@@ -197,7 +228,7 @@ h1{font-size:34px;line-height:41px;font-weight:700;letter-spacing:.01em}
 .ico{display:flex;align-items:center;gap:14px}
 .seg3{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:4px;border-radius:999px}
 .seg3 button{height:40px;padding:0 4px;border-radius:999px;font-size:15px;font-weight:600;color:var(--ink2)}
-.seg3 button[aria-pressed="true"]{background:var(--ink);color:#000000}
+.seg3 button[aria-pressed="true"]{background:var(--ink);color:var(--inv)}
 .colors{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;max-width:420px}
 .colors button{aspect-ratio:1;border-radius:50%;background:var(--c);color:var(--t);font-size:14px;font-weight:700}
 .colors button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
@@ -207,11 +238,11 @@ h1{font-size:34px;line-height:41px;font-weight:700;letter-spacing:.01em}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .two .gbtn{height:46px}
 .text{margin:0 4px;font-size:15px;line-height:21px;color:var(--ink2)}
-.code{margin-top:12px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.06);font:12px/1.45 ui-monospace,Menlo,monospace;color:var(--ink2);overflow-wrap:anywhere;max-height:96px;overflow:auto;-webkit-user-select:all;user-select:all}
+.code{margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--fill1);font:12px/1.45 ui-monospace,Menlo,monospace;color:var(--ink2);overflow-wrap:anywhere;max-height:96px;overflow:auto;-webkit-user-select:all;user-select:all}
 .ta{display:block;width:100%;min-height:110px;border:0;border-radius:22px;padding:14px 16px;font-size:16px;line-height:1.4;resize:vertical;outline:none}
 
 /* Акценти — останніми, щоб перебивали сірий текст */
-.hot{color:var(--acc);font-weight:600}
+.hot{color:var(--acc-text);font-weight:600}
 .ok{color:var(--ok);font-weight:600}
 
 </style>
@@ -645,6 +676,28 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Core;
   }
 
   function rateInput(v) { return v ? String(Math.round(v * 100) / 100).replace('.', ',') : ''; }
+
+  // ——— Тема: як на айфоні (за замовчуванням), або завжди світла чи темна ———
+  var TKEY = 'cykl.theme';
+  var theme = 'auto';
+  try { theme = localStorage.getItem(TKEY) || 'auto'; } catch (e) { theme = 'auto'; }
+  if (['auto', 'light', 'dark'].indexOf(theme) < 0) theme = 'auto';
+  function applyTheme() {
+    var root = document.documentElement;
+    if (theme === 'auto') root.removeAttribute('data-ct'); else root.setAttribute('data-ct', theme);
+    Array.prototype.forEach.call(document.querySelectorAll('meta[name="theme-color"]'), function (m) {
+      var media = m.getAttribute('media') || '';
+      m.setAttribute('content', theme === 'light' ? '#F2F2F7' : theme === 'dark' ? '#000000' : (media.indexOf('dark') >= 0 ? '#000000' : '#F2F2F7'));
+    });
+  }
+  applyTheme();
+  function themeSection() {
+    var opts = [['auto', 'Як на айфоні', 'світла чи темна — за темою телефона'], ['light', 'Світла', 'завжди'], ['dark', 'Темна', 'завжди']].map(function (o) {
+      var on = theme === o[0];
+      return '<button class="opt" data-act="theme" data-val="' + o[0] + '" aria-pressed="' + on + '"><span><b>' + o[1] + '</b><small>' + o[2] + '</small></span>' + (on ? I.check : '') + '</button>';
+    }).join('');
+    return '<h2 class="sh">Тема</h2><div class="group glass">' + opts + '</div>';
+  }
 
   var ui = {
     cal: 0, sel: null, selCal: 0, form: null, confirmDel: false,
@@ -1101,7 +1154,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Core;
   function backupView() {
     var code = JSON.stringify({ v: 1, subs: db.subs });
     return '<main class="screen form">' + bar(BACK, '') +
-      '<h1 class="ft">Налаштування</h1>' + ratesSection() +
+      '<h1 class="ft">Налаштування</h1>' + themeSection() + ratesSection() +
       '<h2 class="sh">Резервна копія</h2>' +
       '<p class="text">Підписки зберігаються тільки на цьому телефоні. Скопіюй код і збережи його, наприклад, у Нотатках: з ним усе відновиться після перевстановлення чи на новому телефоні.</p>' +
       '<button class="gbtn pill glass wide" data-act="copy">Скопіювати код</button>' +
@@ -1232,6 +1285,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Core;
     else if (act === 'del-yes') doDelete();
     else if (act === 'copy') doCopy();
     else if (act === 'restore') doRestore();
+    else if (act === 'theme' && ['auto', 'light', 'dark'].indexOf(val) >= 0) {
+      theme = val;
+      try { localStorage.setItem(TKEY, theme); } catch (e) { /* ігноруємо */ }
+      applyTheme(); render();
+    }
     else if (act === 'rsrc') { rates.src = val; saveRates(); ui.rateErr = false; refreshRates(false); render(); }
     else if (act === 'rrefresh') { refreshRates(true); var ri = document.getElementById('f-rinfo'); if (ri) ri.textContent = rateInfo(); }
   });

@@ -1,193 +1,223 @@
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="uk" style="background:#000000">
 <head>
 <meta charset="utf-8">
 <title>Цикл</title>
-<meta name="claude:search" content="Трекер підписок для iPhone: список найближчих оплат із великими числами днів, як на відривному календарі, місячний календар зі списаннями й форма, де задаєш суму, валюту та період — щомісяця, кожні 4 тижні чи щороку. Логотипи популярних сервісів або свої фото, гривні за курсом monobank чи НБУ. Чорно-білий інтерфейс із прямими кутами, червоним виділено близькі оплати. Схоже на нагадувалку про рахунки.">
+<meta name="claude:search" content="Трекер підписок для iPhone у темному стилі рідкого скла: сума до кінця місяця великими точковими цифрами, як на LED-табло, картки найближчих оплат, список із логотипами сервісів і календар, де під числом видно логотип того, хто спише гроші. Форма з сумою, валютою й періодом — щомісяця, кожні 4 тижні чи щороку, гривні за курсом monobank чи НБУ. Схоже на нагадувалку про рахунки.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Цикл">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="preload" href="fonts/FixelText-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/FixelDisplay-Black.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" type="image/png" href="icon.png">
 <style>
-/* Цикл. Ідея — відривний календар: чорна фарба на білому папері, великі числа днів,
-   червоне — тільки для «скоро» і «сьогодні». Шрифт Fixel від MacPaw (OFL). */
-@font-face{font-family:"Fixel Text";src:url(fonts/FixelText-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"Fixel Text";src:url(fonts/FixelText-SemiBold.woff2) format("woff2");font-weight:600;font-display:swap}
-@font-face{font-family:"Fixel Display";src:url(fonts/FixelDisplay-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
-@font-face{font-family:"Fixel Display";src:url(fonts/FixelDisplay-Black.woff2) format("woff2");font-weight:900;font-display:swap}
-:root{color-scheme:light;--paper:#FFFFFF;--ink:#000000;--grey:#6B6B6B;--rule:#E2E2E2;--red:#E0301E;--green:#12803F;
-  --disp:"Fixel Display","Fixel Text",-apple-system,"Helvetica Neue",Arial,sans-serif;--text:"Fixel Text",-apple-system,"Helvetica Neue",Arial,sans-serif}
+/* Цикл. Темне «рідке скло» (як Liquid Glass в iOS) поверх чорного. Сірі — системна палітра iOS,
+   колір дають лише логотипи й один помаранчевий акцент для «скоро». Головні числа — точками, як на LED-табло. */
+:root{color-scheme:dark;--bg:#000000;--g6:#1C1C1E;--g5:#2C2C2E;--g4:#3A3A3C;--g3:#48484A;--g2:#636366;--g1:#8E8E93;
+  --ink:#FFFFFF;--ink2:rgba(235,235,245,.62);--ink3:rgba(235,235,245,.32);--sep:rgba(84,84,88,.6);
+  --acc:#FF9F0A;--ok:#30D158;--bad:#FF453A;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.35 var(--text);font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%;overflow-x:clip}
+html{background:var(--bg)}
+body{margin:0;min-height:100%;color:var(--ink);font:400 17px/1.3 var(--font);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;overflow-x:clip}
+/* Світло за склом: на чистому чорному скло не видно */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(110% 55% at 8% -8%,rgba(142,142,147,.30),transparent 62%),
+  radial-gradient(80% 45% at 108% 36%,rgba(99,99,102,.20),transparent 60%),
+  radial-gradient(90% 45% at -6% 102%,rgba(72,72,74,.28),transparent 60%),var(--bg)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 a{color:inherit;text-decoration:none}
-button,input,textarea{font:inherit;color:inherit;border-radius:0}
+button,input,textarea{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;margin:0;cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-h1,h2,h3{margin:0;font-family:var(--disp);font-weight:700}
-h1{font-size:34px;line-height:38px;letter-spacing:-.01em}
-.mute{color:var(--grey)}
-.screen{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 16px) max(20px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 116px) max(20px,env(safe-area-inset-left,0px))}
+h1,h2,h3{margin:0}
+h1{font-size:34px;line-height:41px;font-weight:700;letter-spacing:.01em}
+.mute{color:var(--ink2)}
+.screen{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 124px) max(16px,env(safe-area-inset-left,0px))}
+
+/* Скло: напівпрозора заливка, розмиття того, що позаду, і світлий край згори */
+.glass{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.04));-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.18),inset 0 1px 0 rgba(255,255,255,.16)}
+.sh{margin:28px 4px 10px;font-size:20px;line-height:25px;font-weight:700}
+
+.gbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;font-size:16px;font-weight:600}
+.gbtn.circ{width:40px;border-radius:50%}
+.gbtn.circ.sm{width:34px;height:34px;background:rgba(255,255,255,.08)}
+.gbtn.pill{padding:0 16px;border-radius:999px}
+.gbtn.wide{display:flex;width:100%;height:50px;margin-top:14px}
+.gbtn.danger{color:var(--bad)}
+.gbtn.solid-bad{background:var(--bad);color:#FFFFFF}
 
 /* Головна */
-.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-top:20px}
-.sub{margin:6px 0 0;font-size:15px;line-height:20px;color:var(--grey)}
-.icon-btn{width:44px;height:44px;flex:none;display:grid;place-items:center;margin-right:-10px}
-.seg{margin-top:22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:2px solid var(--ink)}
-.seg a{height:42px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600}
-.seg a[aria-current]{background:var(--ink);color:var(--paper)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:10px}
+.hero-card{margin-top:14px;padding:16px 18px;border-radius:26px}
+.hc-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.hc-l{font-size:15px;line-height:20px;color:var(--ink2)}
+.stack{display:flex;flex:none}
+.stack>*{box-shadow:0 0 0 2px #232325}
+.stack>*+*{margin-left:-8px}
+.more{height:26px;min-width:26px;padding:0 6px;border-radius:13px;display:grid;place-items:center;background:var(--g4);font-size:12px;font-weight:600}
+.hc-num{display:flex;align-items:flex-end;gap:10px;margin-top:16px}
+.hc-u{padding-bottom:1px;font-size:22px;line-height:24px;font-weight:600;color:var(--ink2)}
+.hc-bot{display:flex;justify-content:space-between;gap:12px;margin-top:16px;padding-top:12px;border-top:.5px solid var(--sep);font-size:15px;color:var(--ink2)}
+.hc-bot b{color:var(--ink);font-weight:600}
 
-/* Список: місяць, під ним рядки з великим числом дня */
-.gh{margin:30px 0 0;padding-bottom:8px;border-bottom:2px solid var(--ink);font-size:22px;line-height:26px}
-.row{display:flex;align-items:center;gap:12px;min-height:78px;padding:12px 0;border-bottom:1px solid var(--rule)}
-.dt{width:42px;flex:none;display:flex;flex-direction:column}
-.dt b{font:900 32px/30px var(--disp);letter-spacing:-.03em}
-.dt small{margin-top:5px;font-size:13px;line-height:16px;color:var(--grey)}
-.dt.nodate b{color:#BDBDBD}
-.row.soon .dt b,.row.soon .rel{color:var(--red)}
-.row.soon .rel{font-weight:600}
-.rt{flex:1;display:flex;flex-direction:column;gap:3px}
+/* Числа точками */
+.dm{display:block;flex:none;color:var(--ink)}
+.dm circle{fill:currentColor}
+.dm .off{fill:rgba(255,255,255,.08)}
+
+/* «Найближчі»: картки, що гортаються вбік */
+.cards{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:0 16px 4px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.cards::-webkit-scrollbar{display:none}
+.card{flex:none;width:184px;min-height:130px;padding:14px;border-radius:24px;display:flex;flex-direction:column;scroll-snap-align:start}
+.card .tile{width:36px;height:36px;border-radius:10px}
+.c-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:auto}
+.c-nm{margin-top:14px;font-size:17px;line-height:22px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.c-meta{margin-top:2px;font-size:13px;line-height:18px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px;line-height:18px;font-weight:600;color:var(--ink2)}
+.st i{width:7px;height:7px;flex:none;border-radius:50%;background:var(--g1)}
+.st.hot{color:var(--ink)}
+.st.hot i{background:var(--acc)}
+.st.ok{color:var(--ok)}
+.st.ok i{background:var(--ok)}
+
+/* Список у склі */
+.group{border-radius:22px;overflow:hidden}
+.row{position:relative;display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 16px}
+.row+.row::before{content:"";position:absolute;top:0;right:0;left:68px;height:.5px;background:var(--sep)}
+.rt{flex:1;display:flex;flex-direction:column;gap:2px}
 .l1,.l2{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .l1{font-size:17px;line-height:22px;font-weight:600}
-.l2{font-size:15px;line-height:20px;color:var(--grey)}
+.l2{font-size:13px;line-height:18px;color:var(--ink2)}
 .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .am,.uah{flex:none;white-space:nowrap}
 
-/* Плитка: буква на кольорі, логотип на білому або своє фото. Кути прямі. */
-.tile{position:relative;width:44px;height:44px;flex:none;display:grid;place-items:center;overflow:hidden;background:var(--c,#3D3D3D);color:var(--t,#FFFFFF);font:700 19px/1 var(--disp)}
-.tile.xs{width:26px;height:26px;font-size:12px}
-.tile.sm{width:36px;height:36px;font-size:16px}
-.tile.lg{width:64px;height:64px;font-size:28px}
-.tile.logo{background:var(--paper);color:transparent;box-shadow:inset 0 0 0 1px var(--rule)}
-.tile.logo img{position:absolute;left:16%;top:16%;width:68%;height:68%;object-fit:contain}
-.tile.xs.logo img{left:10%;top:10%;width:80%;height:80%}
+/* Іконки: буква на кольорі, логотип на білому або своє фото */
+.tile{position:relative;width:40px;height:40px;flex:none;display:grid;place-items:center;overflow:hidden;border-radius:11px;background:var(--c,#636366);color:var(--t,#FFFFFF);font-size:17px;font-weight:700;line-height:1}
+.tile.xs{width:18px;height:18px;border-radius:5px;font-size:10px}
+.tile.sm{width:26px;height:26px;border-radius:8px;font-size:12px}
+.tile.lg{width:64px;height:64px;border-radius:18px;font-size:28px}
+.tile.round{border-radius:50%}
+.tile.logo{background:#FFFFFF;color:transparent}
+.tile.logo img{position:absolute;left:15%;top:15%;width:70%;height:70%;object-fit:contain}
+.tile.xs.logo img,.tile.sm.logo img{left:12%;top:12%;width:76%;height:76%}
 .tile.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
-.empty{margin-top:56px}
-.empty h2{font-size:26px;line-height:30px}
-.empty p{margin:10px 0 0;max-width:34ch;font-size:15px;line-height:21px;color:var(--grey)}
-.link{display:inline-block;margin-top:10px;padding:10px 0;font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
+.empty{margin-top:16px;padding:22px;border-radius:26px}
+.empty h2{font-size:22px;line-height:28px;font-weight:700}
+.empty p{margin:8px 0 0;font-size:15px;line-height:21px;color:var(--ink2)}
+.link{display:inline-block;margin-top:10px;padding:8px 0;font-weight:600;color:var(--acc)}
 
-/* Нижня кнопка */
-.bottom{position:fixed;left:0;right:0;bottom:0;padding:12px max(20px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 14px) max(20px,env(safe-area-inset-left,0px));background:var(--paper);border-top:1px solid var(--ink)}
-.btn{max-width:440px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:56px;background:var(--ink);color:var(--paper);font-size:17px;font-weight:600}
-.btn-ok{background:var(--paper);color:var(--green);box-shadow:inset 0 0 0 2px var(--green)}
+/* Плаваюча панель знизу, як в iOS 26 */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;align-items:center;gap:10px;padding:0 max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 14px) max(16px,env(safe-area-inset-left,0px));pointer-events:none}
+.dock>*{pointer-events:auto}
+/* Знизу контент м'яко темнішає під панеллю, щоб текст не лізв крізь скло */
+.dock::before{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(100% + 44px);background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.82) 60%);pointer-events:none;z-index:-1}
+.tabs{display:flex;padding:4px;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.05)),rgba(28,28,30,.4);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.18),inset 0 1px 0 rgba(255,255,255,.16),0 10px 30px rgba(0,0,0,.5)}
+.tabs a{height:46px;padding:0 18px;display:flex;align-items:center;gap:8px;border-radius:999px;font-size:15px;font-weight:600;color:var(--ink2)}
+.tabs a[aria-current]{background:rgba(255,255,255,.16);color:var(--ink)}
+.fab{width:54px;height:54px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#000000;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.fab svg{width:24px;height:24px}
+.cta{width:100%;max-width:440px;height:54px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;background:var(--ink);color:#000000;font-size:17px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.cta.done{background:rgba(48,209,88,.16);color:var(--ok);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);box-shadow:inset 0 0 0 .5px rgba(48,209,88,.55),0 10px 30px rgba(0,0,0,.5)}
 
 /* Календар */
-.cal{margin-top:18px}
-.cal-h{display:flex;align-items:center;justify-content:space-between}
-.cal-h h2{font-size:22px;line-height:26px}
-.cal-h .icon-btn{margin:0 -10px}
+.cal{margin-top:14px;padding:12px 8px 10px;border-radius:26px}
+.cal-h{display:flex;align-items:center;justify-content:space-between;padding:0 6px}
+.cal-h h2{font-size:18px;line-height:22px;font-weight:700}
 .wd,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
-.wd{margin-top:10px;padding-bottom:6px;border-bottom:2px solid var(--ink);font-size:13px;line-height:18px;color:var(--grey);text-align:center}
-.grid{margin-top:4px}
-.d{height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:17px;font-weight:600}
-.d .n{line-height:20px;padding:0 2px}
-.d .mk{display:flex;gap:3px;height:6px}
-.d .mk i{width:6px;height:6px;background:var(--c)}
-.d.past{color:var(--grey);font-weight:400}
-.d.past .mk i{background:#C4C4C4}
-.d.out{color:#C4C4C4;font-weight:400}
-.d.today{color:var(--red)}
-.d.today .n{box-shadow:inset 0 -2px 0 var(--red)}
-.d.sel{background:var(--ink);color:var(--paper)}
-.d.sel .n{box-shadow:none}
-.d.sel .mk i{box-shadow:0 0 0 1px var(--paper)}
-.panel{margin-top:16px;padding:14px 16px 16px;border:2px solid var(--ink)}
-.panel h3{font-size:18px;line-height:22px}
-.panel h3 span{color:var(--red)}
-.drow{display:flex;align-items:center;gap:12px;margin-top:14px}
-.drow .l1{font-size:16px}
-.none{margin:8px 0 0;font-size:15px;color:var(--grey)}
+.wd{margin-top:12px;font-size:12px;line-height:16px;font-weight:600;color:var(--ink3);text-align:center}
+.grid{margin-top:6px;row-gap:4px}
+.d{height:58px;margin:0 2px;padding-top:6px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:16px;font-weight:600}
+.d .n{width:26px;height:26px;display:grid;place-items:center;border-radius:50%;line-height:1}
+.d .lg{display:flex;align-items:center;gap:2px}
+.d .plus{font-size:10px;font-weight:600;color:var(--ink2)}
+.d.out{color:var(--g3);font-weight:400}
+.d.past{color:var(--ink3);font-weight:400}
+.d.past .lg{opacity:.45}
+.d.today .n{background:var(--acc);color:#000000;font-weight:700}
+.d.sel{background:rgba(255,255,255,.14)}
+.none{margin:0 4px;font-size:15px;color:var(--ink2)}
 
-/* Деталі: аркуш відривного календаря */
-.bar{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:0 -10px}
-.bar-l,.bar-r{height:44px;display:flex;align-items:center;gap:2px;padding:0 10px;font-size:17px;font-weight:600}
-.bar-l svg{margin-left:-6px}
-.hero{margin-top:14px;display:flex;align-items:center;gap:14px}
-.hero h1{font-size:30px;line-height:34px}
-.hero p{margin:4px 0 0;font-size:15px;line-height:20px;color:var(--grey)}
-.sheet{margin-top:22px;border:2px solid var(--ink);text-align:center}
-.sh-top{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;background:var(--ink);color:var(--paper);font-size:15px;line-height:20px;font-weight:600}
-.sh-num{padding-top:16px;font:900 128px/112px var(--disp);letter-spacing:-.04em}
-.sh-wd{margin-top:8px;font:700 22px/26px var(--disp)}
-.sh-rel{margin:6px 0 18px;font-size:16px;line-height:22px;color:var(--grey)}
-.sh-link{margin-bottom:12px}
-.sheet.soon .sh-num,.sheet.soon .sh-rel{color:var(--red)}
-.sheet.soon .sh-rel,.sheet.paid .sh-rel{font-weight:600}
-.sheet.paid .sh-rel{color:var(--green)}
-.later .gh{margin-top:28px}
-.lrow{min-height:50px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:17px;border-bottom:1px solid var(--rule)}
-.note{margin:12px 0 0;font-size:14px;line-height:20px;color:var(--grey)}
+/* Деталі */
+.bar{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding-top:6px}
+.hero{margin-top:18px;display:flex;align-items:center;gap:14px}
+.hero h1{font-size:28px;line-height:34px}
+.hero p{margin:2px 0 0;font-size:15px;line-height:20px;color:var(--ink2)}
+.next-card{margin-top:20px;padding:16px 18px 18px;border-radius:26px}
+.nc-l{font-size:15px;color:var(--ink2)}
+.nc-row{display:flex;align-items:flex-end;gap:16px;margin:16px 0}
+.nc-side{display:flex;flex-direction:column;gap:2px;padding-bottom:4px}
+.nc-side b{font-size:22px;line-height:26px;font-weight:700}
+.nc-side span{font-size:15px;color:var(--ink2)}
+.next-card .st{font-size:15px}
+.next-card .st i{width:8px;height:8px}
+.lrow{position:relative;min-height:48px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:17px}
+.lrow+.lrow::before{content:"";position:absolute;top:0;left:16px;right:0;height:.5px;background:var(--sep)}
+.note{margin:12px 4px 0;font-size:13px;line-height:18px;color:var(--ink2)}
 
 /* Форма */
-.ft{margin-top:8px;font-size:30px;line-height:34px}
-.brands{display:flex;gap:8px;overflow-x:auto;margin:16px -20px 0;padding:0 20px 2px;scroll-snap-type:x proximity;scrollbar-width:none}
+.ft{margin-top:14px;font-size:30px;line-height:36px;font-weight:700}
+.brands{display:flex;gap:8px;overflow-x:auto;margin:16px -16px 0;padding:0 16px 2px;scrollbar-width:none}
 .brands::-webkit-scrollbar{display:none}
 .brands:empty{display:none}
-.chip{flex:none;display:flex;align-items:center;gap:8px;height:44px;padding:0 12px 0 8px;border:1.5px solid var(--ink);font-size:15px;font-weight:600;white-space:nowrap;scroll-snap-align:start}
-.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
-.fh{margin:28px 0 0;font-size:20px;line-height:24px}
-.fg{margin-top:16px;border:2px solid var(--ink)}
-.fh+.fg{margin-top:10px}
-.fg>*+*{border-top:1px solid var(--rule)}
-.field{position:relative;display:flex;align-items:center;gap:12px;min-height:54px;padding:0 14px}
-.fl{width:64px;flex:none;color:var(--grey)}
+.chip{flex:none;display:flex;align-items:center;gap:8px;height:40px;padding:0 14px 0 7px;border-radius:999px;font-size:15px;font-weight:600;white-space:nowrap}
+.chip[aria-pressed="true"]{background:rgba(255,255,255,.24)}
+.form .group{margin-top:16px}
+.form .sh+.group{margin-top:0}
+.form .group.gap{margin-top:12px}
+.group>*+*{box-shadow:inset 0 .5px 0 var(--sep)}
+.field{position:relative;display:flex;align-items:center;gap:12px;min-height:52px;padding:0 16px}
+.fl{width:64px;flex:none;color:var(--ink2)}
 .fl.wide{width:auto;flex:1}
-.field input{flex:1;height:52px;border:0;padding:0;background:transparent;text-align:right;font-size:17px;font-weight:600;outline:none}
-.field input:focus-visible{outline:none;box-shadow:inset 0 -2px 0 var(--ink)}
-.field input::placeholder{color:#9A9A9A;font-weight:400}
-.field input.num{flex:none;width:84px;height:40px;border:1.5px solid var(--ink);text-align:center}
-.unit{min-width:40px}
-.cur{display:flex;margin-right:-4px;border:1.5px solid var(--ink)}
-.cur button{width:40px;height:38px;font-size:16px;font-weight:600}
-.cur button+button{border-left:1.5px solid var(--ink)}
-.cur button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
-.opt{width:100%;min-height:60px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px;text-align:left}
+.field input{flex:1;height:50px;border:0;padding:0;background:transparent;text-align:right;font-size:17px;font-weight:600;outline:none}
+.field input::placeholder{color:var(--ink3);font-weight:400}
+.field input:focus-visible{box-shadow:inset 0 -2px 0 var(--acc)}
+.field input.num{flex:none;width:84px;height:36px;border-radius:10px;background:rgba(255,255,255,.08);text-align:center}
+.unit{min-width:40px;color:var(--ink2)}
+.cur{display:flex;padding:3px;margin-right:-8px;border-radius:999px;background:rgba(255,255,255,.08)}
+.cur button{width:38px;height:32px;border-radius:999px;font-size:15px;font-weight:600;color:var(--ink2)}
+.cur button[aria-pressed="true"]{background:var(--ink);color:#000000}
+.opt{width:100%;min-height:58px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;text-align:left}
 .opt>span{display:flex;flex-direction:column}
 .opt b{font-size:17px;line-height:22px;font-weight:600}
-.opt small{font-size:13px;line-height:18px;color:var(--grey)}
+.opt small{font-size:13px;line-height:18px;color:var(--ink2)}
+.opt svg{color:var(--acc)}
 .pick{cursor:pointer}
 .pick .val{display:flex;align-items:center;gap:4px;font-weight:600}
 .pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;-webkit-appearance:none;appearance:none}
-.pick:focus-within{box-shadow:inset 0 0 0 2px var(--ink)}
-.hint{margin:8px 0 0;font-size:14px;line-height:19px;color:var(--grey)}
+.pick:focus-within{box-shadow:inset 0 0 0 2px var(--acc)}
+.hint{margin:8px 4px 0;font-size:13px;line-height:18px;color:var(--ink2)}
+.hint.top{margin:-4px 4px 12px}
 .hint:empty{display:none}
-.ico{margin-top:10px;display:flex;align-items:center;gap:14px}
-.seg3{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border:2px solid var(--ink)}
-.seg3 button{height:44px;padding:0 4px;font-size:15px;font-weight:600}
-.seg3 button+button{border-left:2px solid var(--ink)}
-.seg3 button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
-.colors{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin-top:12px;max-width:400px}
-.colors button{aspect-ratio:1;background:var(--c);color:var(--t);font:700 16px/1 var(--disp)}
-.colors button[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:3px}
-.msg{margin:12px 0 0;font-size:15px;line-height:20px}
-.btn-line{display:block;width:100%;height:52px;margin-top:20px;border:2px solid var(--ink);font-size:17px;font-weight:600}
-.btn-line.danger{color:var(--red);border-color:var(--red)}
-.confirm{margin-top:20px;padding:14px;border:2px solid var(--red)}
+.ico{display:flex;align-items:center;gap:14px}
+.seg3{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:4px;border-radius:999px}
+.seg3 button{height:40px;padding:0 4px;border-radius:999px;font-size:15px;font-weight:600;color:var(--ink2)}
+.seg3 button[aria-pressed="true"]{background:var(--ink);color:#000000}
+.colors{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;max-width:420px}
+.colors button{aspect-ratio:1;border-radius:50%;background:var(--c);color:var(--t);font-size:14px;font-weight:700}
+.colors button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.msg{margin:12px 4px 0;font-size:15px;line-height:20px}
+.confirm{margin-top:16px;padding:16px;border-radius:22px}
 .confirm p{margin:0 0 12px;font-weight:600}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.two .btn-line{margin-top:0}
-.text{margin:10px 0 0;font-size:15px;line-height:21px;color:#333333}
-.code{margin-top:12px;padding:12px 14px;border:1px solid var(--rule);font:13px/1.45 ui-monospace,Menlo,monospace;color:var(--grey);overflow-wrap:anywhere;max-height:96px;overflow:auto;-webkit-user-select:all;user-select:all}
-.ta{display:block;width:100%;min-height:110px;margin-top:10px;border:2px solid var(--ink);padding:12px 14px;background:var(--paper);font-size:16px;line-height:1.4;resize:vertical}
+.two .gbtn{height:46px}
+.text{margin:0 4px;font-size:15px;line-height:21px;color:var(--ink2)}
+.code{margin-top:12px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.06);font:12px/1.45 ui-monospace,Menlo,monospace;color:var(--ink2);overflow-wrap:anywhere;max-height:96px;overflow:auto;-webkit-user-select:all;user-select:all}
+.ta{display:block;width:100%;min-height:110px;border:0;border-radius:22px;padding:14px 16px;font-size:16px;line-height:1.4;resize:vertical;outline:none}
 
 /* Акценти — останніми, щоб перебивали сірий текст */
-.hot{color:var(--red);font-weight:600}
-.ok{color:var(--green);font-weight:600}
+.hot{color:var(--acc);font-weight:600}
+.ok{color:var(--ok);font-weight:600}
 
 </style>
 </head>
 <body>
-<div id="app"><p style="padding:72px 20px;color:#6B6B73">Завантаження…</p></div>
+<div id="app"><p style="padding:72px 20px;color:#8E8E93">Завантаження…</p></div>
 <noscript><p style="padding:20px">Для роботи програми потрібен JavaScript.</p></noscript>
 <script>window.CYKL_SEED = null;</script>
 <script>
@@ -383,18 +413,18 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Core;
   var C = window.Core;
   var KEY = 'cykl.v1';
 
-  // Суцільні кольори, як фарба на папері: літера на плитці й позначки в календарі.
+  // Системні кольори iOS (темна тема): буква на іконці й позначки в календарі.
   var PAL = [
-    { c: '#1F4FD8', t: '#FFFFFF' },
-    { c: '#F26A1B', t: '#FFFFFF' },
-    { c: '#0F8A4F', t: '#FFFFFF' },
-    { c: '#6B3FD4', t: '#FFFFFF' },
-    { c: '#F5C518', t: '#000000' },
-    { c: '#D6246E', t: '#FFFFFF' },
-    { c: '#0A8C92', t: '#FFFFFF' },
-    { c: '#3D3D3D', t: '#FFFFFF' }
+    { c: '#0A84FF', t: '#FFFFFF' },
+    { c: '#FF9F0A', t: '#000000' },
+    { c: '#30D158', t: '#000000' },
+    { c: '#5E5CE6', t: '#FFFFFF' },
+    { c: '#FFD60A', t: '#000000' },
+    { c: '#FF375F', t: '#FFFFFF' },
+    { c: '#64D2FF', t: '#000000' },
+    { c: '#8E8E93', t: '#000000' }
   ];
-  var COLOR_NAMES = ['Синій', 'Помаранчевий', 'Зелений', 'Фіолетовий', 'Жовтий', 'Малиновий', 'Бірюзовий', 'Графітовий'];
+  var COLOR_NAMES = ['Синій', 'Помаранчевий', 'Зелений', 'Індиго', 'Жовтий', 'Рожевий', 'Блакитний', 'Сірий'];
 
   // Популярні сервіси: логотип береться з сайту сервісу (іконка сайту), якщо є інтернет.
   // [id, назва, домен, як ще можуть назвати]
@@ -690,16 +720,45 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Core;
   }
 
   function bar(l, r) { return '<nav class="bar">' + l + (r || '<span></span>') + '</nav>'; }
-  var BACK = '<a class="bar-l" href="#">' + I.back + '<span>Підписки</span></a>';
+  var BACK = '<a class="gbtn circ glass" href="#" aria-label="Назад до підписок">' + I.back + '</a>';
 
   function isStandalone() {
     return window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
   }
 
-  // ——— Головна ———
+  // ——— Числа точками, як на LED-табло: світлі крапки — цифра, тьмяні — решта сітки ———
+  var DOT = {
+    '0': ['01110', '10001', '10011', '10101', '11001', '10001', '01110'],
+    '1': ['00100', '01100', '00100', '00100', '00100', '00100', '01110'],
+    '2': ['01110', '10001', '00001', '00010', '00100', '01000', '11111'],
+    '3': ['11111', '00010', '00100', '00010', '00001', '10001', '01110'],
+    '4': ['00010', '00110', '01010', '10010', '11111', '00010', '00010'],
+    '5': ['11111', '10000', '11110', '00001', '00001', '10001', '01110'],
+    '6': ['00110', '01000', '10000', '11110', '10001', '10001', '01110'],
+    '7': ['11111', '00001', '00010', '00100', '01000', '01000', '01000'],
+    '8': ['01110', '10001', '10001', '01110', '10001', '10001', '01110'],
+    '9': ['01110', '10001', '10001', '01111', '00001', '00010', '01100'],
+    '-': ['00000', '00000', '00000', '11111', '00000', '00000', '00000']
+  };
+  function dots(str, p, label) {
+    str = String(str);
+    var cols = str.length * 6 - 1, w = cols * p, h = 7 * p, r = (p * 0.4).toFixed(2), out = '';
+    for (var i = 0; i < str.length; i++) {
+      var g = DOT[str.charAt(i)] || DOT['-'];
+      for (var y = 0; y < 7; y++) {
+        for (var x = 0; x < 6; x++) {
+          if (x === 5 && i === str.length - 1) continue;
+          var on = x < 5 && g[y].charAt(x) === '1';
+          out += '<circle cx="' + ((i * 6 + x) * p + p / 2) + '" cy="' + (y * p + p / 2) + '" r="' + r + '"' + (on ? '' : ' class="off"') + '/>';
+        }
+      }
+    }
+    return '<svg class="dm" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + esc(label || str) + '">' + out + '</svg>';
+  }
 
-  function summary() {
-    if (!db.subs.length) return 'Тут будуть твої підписки';
+  // ——— Гроші ———
+
+  function monthDue() {
     var t = now(), d = new Date(t), y = d.getUTCFullYear(), m = d.getUTCMonth();
     var end = Date.UTC(y, m, C.dim(y, m)), due = [], any = false;
     db.subs.forEach(function (s) {
@@ -708,9 +767,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Core;
         if (s.paid !== C.ymd(x)) due.push({ amount: s.amount, cur: s.cur });
       });
     });
-    var head = 'До кінця ' + C.MONTHS_GEN[m];
-    if (!any) return head + ' оплат немає';
-    if (!due.length) return head + ' все оплачено';
     var sum = 0, conv = false, ok = true, counted = 0;
     due.forEach(function (x) {
       if (x.amount === null) return;
@@ -719,21 +775,66 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Core;
       sum += u; counted++;
       if (x.cur !== 'UAH') conv = true;
     });
-    if (ok && counted) return head + ' ще ' + (conv ? '≈ ' : '') + C.money(Math.round(sum), 'UAH');
-    var tot = C.totals(due);
-    if (!tot.length) return head + ' ще ' + due.length + ' ' + C.plural(due.length, 'оплата', 'оплати', 'оплат');
-    return head + ' ще ' + C.joinAnd(tot);
+    return { month: m, any: any, due: due, sum: Math.round(sum), conv: conv, ok: ok && counted > 0 };
+  }
+
+  // Скільки в середньому на місяць: 4 тижні, рік і свій період перераховано на місяць.
+  function monthlyAvg() {
+    var sum = 0, conv = false, n = 0;
+    for (var i = 0; i < db.subs.length; i++) {
+      var s = db.subs[i];
+      if (s.amount === null) continue;
+      var u = C.toUAH(s.amount, s.cur, rateOf(s.cur));
+      if (u === null) return null;
+      sum += u * (s.period === 'month' ? 1 : s.period === 'year' ? 1 / 12 : 30.4375 / C.stepDays(s));
+      n++;
+      if (s.cur !== 'UAH') conv = true;
+    }
+    return n ? { sum: Math.round(sum), conv: conv } : null;
+  }
+
+  // ——— Головна ———
+
+  function heroCard() {
+    var md = monthDue(), avg = monthlyAvg(), head = 'До кінця ' + C.MONTHS_GEN[md.month];
+    var num, unit, label;
+    if (!md.any) { num = '0'; unit = '₴'; label = head + ' оплат немає'; }
+    else if (!md.due.length) { num = '0'; unit = '₴'; label = head + ' усе оплачено'; }
+    else if (md.ok) { num = String(md.sum); unit = (md.conv ? '≈ ' : '') + '₴'; label = head + ' ще'; }
+    else { num = String(md.due.length); unit = C.plural(md.due.length, 'оплата', 'оплати', 'оплат'); label = head + ' ще'; }
+    var stack = db.subs.slice(0, 4).map(function (s) { return tile(s, 'sm round'); }).join('') +
+      (db.subs.length > 4 ? '<span class="more">+' + (db.subs.length - 4) + '</span>' : '');
+    var p = Math.max(5, Math.min(9, Math.floor(190 / (num.length * 6 - 1))));
+    return '<section class="hero-card glass"><div class="hc-top"><span class="hc-l">' + esc(label) + '</span>' +
+      '<span class="stack" aria-hidden="true">' + stack + '</span></div>' +
+      '<div class="hc-num">' + dots(num, p, label + ' ' + num + ' ' + unit) + '<span class="hc-u">' + esc(unit) + '</span></div>' +
+      (avg ? '<div class="hc-bot"><span>У середньому за місяць</span><b>' + (avg.conv ? '≈ ' : '') + esc(C.money(avg.sum, 'UAH')) + '</b></div>' : '') +
+      '</section>';
+  }
+
+  function status(s, nt, t) {
+    var paid = s.paid === C.ymd(nt), k = C.diffDays(nt, t);
+    return { text: paid ? 'Оплачено' : cap(C.relDays(nt, t)), cls: paid ? 'ok' : k <= 3 ? 'hot' : '' };
+  }
+
+  function upNext(list, t) {
+    if (!list.length) return '';
+    return '<h2 class="sh">Найближчі</h2><div class="cards">' + list.slice(0, 5).map(function (x) {
+      var s = x.s, st = status(s, x.t, t), meta = cap(C.periodLabel(s)) + (amtMain(s) ? ', ' + amtMain(s) : '');
+      return '<a class="card glass" href="#sub-' + esc(s.id) + '"><span class="c-top">' + tile(s) +
+        '<span class="st ' + st.cls + '"><i></i>' + st.text + '</span></span>' +
+        '<span class="c-nm">' + esc(s.name) + '</span><span class="c-meta">' + esc(meta) + '</span></a>';
+    }).join('') + '</div>';
   }
 
   function homeView(cal) {
     return '<main class="screen home">' +
-      '<header class="top"><div><h1>Підписки</h1><p class="sub">' + esc(summary()) + '</p></div>' +
-      '<a class="icon-btn" href="#backup" aria-label="Налаштування">' + I.more + '</a></header>' +
-      '<nav class="seg" aria-label="Вигляд">' +
-      '<a href="#"' + (cal ? '' : ' aria-current="page"') + '>Список</a>' +
-      '<a href="#calendar"' + (cal ? ' aria-current="page"' : '') + '>Календар</a></nav>' +
+      '<header class="top"><h1>Підписки</h1><a class="gbtn circ glass" href="#backup" aria-label="Налаштування">' + I.more + '</a></header>' +
       (cal ? calView() : listView()) +
-      '<div class="bottom"><a class="btn" href="#new">' + I.plus + '<span>Додати підписку</span></a></div></main>';
+      '<div class="dock"><nav class="tabs glass" aria-label="Вигляд">' +
+      '<a href="#"' + (cal ? '' : ' aria-current="page"') + '>' + I.list + '<span>Список</span></a>' +
+      '<a href="#calendar"' + (cal ? ' aria-current="page"' : '') + '>' + I.cal + '<span>Календар</span></a></nav>' +
+      '<a class="fab" href="#new" aria-label="Додати підписку">' + I.plus + '</a></div></main>';
   }
 
   function listView() {
@@ -744,49 +845,35 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Core;
       if (n == null) undated.push(s); else dated.push({ s: s, t: n });
     });
     dated.sort(function (a, b) { return a.t - b.t || a.s.name.localeCompare(b.s.name, 'uk'); });
-    var html = '', key = null, td = new Date(t);
-    dated.forEach(function (x) {
-      var d = new Date(x.t), k = d.getUTCFullYear() * 12 + d.getUTCMonth();
-      if (k !== key) {
-        if (key !== null) html += '</div>';
-        key = k;
-        var withYear = d.getUTCFullYear() !== td.getUTCFullYear() && d.getUTCMonth() >= td.getUTCMonth();
-        html += '<h2 class="gh">' + C.MONTHS_NOM[d.getUTCMonth()] + (withYear ? ' ' + d.getUTCFullYear() : '') + '</h2><div class="list">';
-      }
-      html += rowDated(x.s, x.t, t);
-    });
-    if (key !== null) html += '</div>';
-    if (undated.length) html += '<h2 class="gh">Без дати</h2><div class="list">' + undated.map(rowUndated).join('') + '</div>';
-    return html;
+    return heroCard() + upNext(dated, t) +
+      '<h2 class="sh">Усі підписки</h2><div class="group glass">' +
+      dated.map(function (x) { return rowDated(x.s, x.t, t); }).join('') + undated.map(rowUndated).join('') + '</div>';
   }
 
-  // Рядок: велике число дня, як на відривному календарі, далі сервіс і сума.
+  // Рядок: іконка, назва й сума, під ними — коли списання й гривні.
   function rowLines(s, relText, relCls) {
     return '<span class="rt"><span class="l1"><span class="nm">' + esc(s.name) + '</span><span class="am">' + esc(amtMain(s)) + '</span></span>' +
       '<span class="l2"><span class="rel' + (relCls ? ' ' + relCls : '') + '">' + relText + '</span><span class="uah">' + esc(amtUah(s)) + '</span></span></span>';
   }
 
   function rowDated(s, nt, t) {
-    var k = C.diffDays(nt, t), paid = s.paid === C.ymd(nt), d = new Date(nt);
-    var rel = paid ? 'оплачено' : C.relDays(nt, t);
-    var soon = !paid && k <= 3;
-    return '<a class="row' + (soon ? ' soon' : '') + '" href="#sub-' + esc(s.id) + '">' +
-      '<span class="dt"><b>' + d.getUTCDate() + '</b><small>' + C.WD_SHORT[d.getUTCDay()] + '</small></span>' + tile(s) +
-      rowLines(s, rel, paid ? 'ok' : '') + '</a>';
+    var st = status(s, nt, t);
+    return '<a class="row" href="#sub-' + esc(s.id) + '">' + tile(s) +
+      rowLines(s, st.text + (st.cls === 'ok' ? '' : ', ' + C.fmtDay(nt)), st.cls) + '</a>';
   }
 
   function rowUndated(s) {
     var need = s.amount === null ? 'Внеси дату й суму' : 'Внеси дату оплати';
-    return '<a class="row" href="#edit-' + esc(s.id) + '"><span class="dt nodate"><b>–</b></span>' + tile(s) +
-      rowLines(s, need, 'hot') + '</a>';
+    return '<a class="row" href="#edit-' + esc(s.id) + '">' + tile(s) + rowLines(s, need, 'hot') + '</a>';
   }
 
   function emptyView() {
-    return '<div class="empty"><h2>Поки порожньо</h2>' +
+    return '<section class="empty glass"><h2>Поки порожньо</h2>' +
       '<p>Додай першу підписку, і програма сама порахує дати наступних оплат.</p>' +
-      '<a class="link" href="#restore">Маєш код з резервної копії? Встав його</a></div>';
+      '<a class="link" href="#restore">Маєш код з резервної копії? Встав його</a></section>';
   }
 
+  // Календар: під числом — маленькі логотипи тих, хто спише гроші цього дня.
   function calView() {
     var t = now(), td = new Date(t);
     var first = new Date(Date.UTC(td.getUTCFullYear(), td.getUTCMonth() + ui.cal, 1));
@@ -811,33 +898,33 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Core;
     for (var i = 0; i < total; i++) {
       var ct = Date.UTC(y, m, 1 - lead + i), cd = new Date(ct), key = C.ymd(ct);
       var inM = cd.getUTCMonth() === m, pays = inM ? (map[key] || []) : [];
-      var isT = ct === t, isS = key === sel, past = ct < t;
+      var isT = ct === t, isS = inM && key === sel, past = ct < t;
       var cls = 'd' + (inM ? '' : ' out') + (inM && past ? ' past' : '') + (isT ? ' today' : '') + (isS ? ' sel' : '');
-      var marks = pays.slice(0, 3).map(function (s) { return '<i style="--c:' + pal(s).c + '"></i>'; }).join('');
+      var logos = pays.slice(0, 2).map(function (s) { return tile(s, 'xs'); }).join('') +
+        (pays.length > 2 ? '<span class="plus">+' + (pays.length - 2) + '</span>' : '');
       var aria = cd.getUTCDate() + ' ' + C.MONTHS_GEN[cd.getUTCMonth()] + (isT ? ', сьогодні' : '') +
         (pays.length ? ': ' + pays.map(function (s) { return s.name; }).join(', ') : '');
-      cells += '<button class="' + cls + '" data-act="day" data-val="' + key + '" aria-label="' + esc(aria) + '" aria-pressed="' + isS + '">' +
-        '<span class="n">' + cd.getUTCDate() + '</span><span class="mk">' + marks + '</span></button>';
+      cells += '<button class="' + cls + '" data-act="day" data-val="' + key + '" aria-label="' + esc(aria) + '" aria-pressed="' + isS + '"' + (inM ? '' : ' tabindex="-1"') + '>' +
+        '<span class="n">' + cd.getUTCDate() + '</span><span class="lg">' + logos + '</span></button>';
     }
 
     var sT = C.parseYmd(sel), sD = new Date(sT), items = map[sel] || [], k = C.diffDays(sT, t);
-    var panel = '<section class="panel"><h3>' + esc(cap(C.WD_FULL[sD.getUTCDay()]) + ', ' + sD.getUTCDate() + ' ' + C.MONTHS_GEN[sD.getUTCMonth()]) +
-      (k === 0 ? '<span>, сьогодні</span>' : '') + '</h3>';
+    var panel = '<h2 class="sh">' + esc(cap(C.WD_FULL[sD.getUTCDay()]) + ', ' + sD.getUTCDate() + ' ' + C.MONTHS_GEN[sD.getUTCMonth()]) +
+      (k === 0 ? '<span class="hot">, сьогодні</span>' : '') + '</h2>';
     if (items.length) {
-      panel += items.map(function (s) {
-        var paid = s.paid === sel, rel = paid ? 'оплачено' : C.relDays(sT, t);
+      panel += '<div class="group glass">' + items.map(function (s) {
+        var paid = s.paid === sel, rel = paid ? 'Оплачено' : cap(C.relDays(sT, t));
         var c = paid ? 'ok' : (k >= 0 && k <= 3 ? 'hot' : '');
-        return '<a class="drow" href="#sub-' + esc(s.id) + '">' + tile(s, 'sm') + rowLines(s, rel, c) + '</a>';
-      }).join('');
+        return '<a class="row" href="#sub-' + esc(s.id) + '">' + tile(s) + rowLines(s, rel, c) + '</a>';
+      }).join('') + '</div>';
     } else {
       panel += '<p class="none">Цього дня оплат немає</p>';
     }
-    panel += '</section>';
 
-    return '<section class="cal"><div class="cal-h">' +
-      '<button class="icon-btn plain" data-act="cal-prev" aria-label="Попередній місяць">' + I.left + '</button>' +
+    return '<section class="cal glass"><div class="cal-h">' +
+      '<button class="gbtn circ sm" data-act="cal-prev" aria-label="Попередній місяць">' + I.left + '</button>' +
       '<h2>' + C.MONTHS_NOM[m] + ' ' + y + '</h2>' +
-      '<button class="icon-btn plain" data-act="cal-next" aria-label="Наступний місяць">' + I.right + '</button></div>' +
+      '<button class="gbtn circ sm" data-act="cal-next" aria-label="Наступний місяць">' + I.right + '</button></div>' +
       '<div class="wd" aria-hidden="true"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Нд</span></div>' +
       '<div class="grid">' + cells + '</div></section>' + panel;
   }
@@ -849,29 +936,29 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Core;
     if (!s) return homeView(false);
     var t = now(), nd = C.nextDates(s, t, 4);
     var meta = cap(C.periodLabel(s)) + (amountText(s) ? ', ' + amountText(s) : '');
-    var head = bar(BACK, '<a class="bar-r" href="#edit-' + esc(s.id) + '">Змінити</a>') +
+    var head = bar(BACK, '<a class="gbtn pill glass" href="#edit-' + esc(s.id) + '">Змінити</a>') +
       '<header class="hero">' + tile(s, 'lg') + '<div><h1>' + esc(s.name) + '</h1><p>' + esc(meta) + '</p></div></header>';
     if (!nd.length) {
-      return '<main class="screen">' + head + '<section class="sheet"><div class="sh-top"><span>Наступна оплата</span></div>' +
-        '<div class="sh-num">–</div><div class="sh-wd">Дату не внесено</div>' +
-        '<a class="link sh-link" href="#edit-' + esc(s.id) + '">Внести дату</a></section></main>';
+      return '<main class="screen">' + head + '<section class="next-card glass"><span class="nc-l">Наступна оплата</span>' +
+        '<div class="nc-row">' + dots('--', 11, 'Дату не внесено') + '<div class="nc-side"><b>Дату не внесено</b></div></div>' +
+        '<a class="link" href="#edit-' + esc(s.id) + '">Внести дату</a></section></main>';
     }
-    var nt = nd[0], d = new Date(nt), paid = s.paid === C.ymd(nt), k = C.diffDays(nt, t);
-    var rel = paid ? 'Оплачено' : cap(C.relDays(nt, t));
+    var nt = nd[0], d = new Date(nt), st = status(s, nt, t), paid = st.cls === 'ok';
+    var thisYear = new Date(t).getUTCFullYear();
     var note = [C.periodNote(s), rateNote(s)].filter(Boolean).join(' ');
-    // Аркуш відривного календаря: місяць згори, велике число, день тижня.
     return '<main class="screen">' + head +
-      '<section class="sheet' + (paid ? ' paid' : k <= 3 ? ' soon' : '') + '" aria-label="Наступна оплата: ' + esc(C.fmtLong(nt)) + '">' +
-      '<div class="sh-top"><span>Наступна оплата</span><span>' + C.MONTHS_NOM[d.getUTCMonth()] + ' ' + d.getUTCFullYear() + '</span></div>' +
-      '<div class="sh-num">' + d.getUTCDate() + '</div><div class="sh-wd">' + cap(C.WD_FULL[d.getUTCDay()]) + '</div>' +
-      '<div class="sh-rel">' + rel + '</div></section>' +
-      '<section class="later"><h2 class="gh">Потім</h2>' +
+      '<section class="next-card glass"><span class="nc-l">Наступна оплата</span>' +
+      '<div class="nc-row">' + dots(String(d.getUTCDate()), 12, C.fmtLong(nt)) +
+      '<div class="nc-side"><b>' + C.MONTHS_GEN[d.getUTCMonth()] + (d.getUTCFullYear() !== thisYear ? ' ' + d.getUTCFullYear() : '') + '</b>' +
+      '<span>' + C.WD_FULL[d.getUTCDay()] + '</span></div></div>' +
+      '<span class="st ' + st.cls + '"><i></i>' + st.text + '</span></section>' +
+      '<h2 class="sh">Потім</h2><div class="group glass">' +
       nd.slice(1).map(function (x) {
         var xd = new Date(x);
-        return '<div class="lrow"><span>' + C.fmtDay(x, xd.getUTCFullYear() !== new Date(t).getUTCFullYear()) + '</span><span class="mute">' + C.WD_FULL[xd.getUTCDay()] + '</span></div>';
-      }).join('') +
-      (note ? '<p class="note">' + note + '</p>' : '') + '</section>' +
-      '<div class="bottom"><button class="btn' + (paid ? ' btn-ok' : '') + '" data-act="paid" aria-pressed="' + paid + '">' + I.check +
+        return '<div class="lrow"><span>' + C.fmtDay(x, xd.getUTCFullYear() !== thisYear) + '</span><span class="mute">' + C.WD_FULL[xd.getUTCDay()] + '</span></div>';
+      }).join('') + '</div>' +
+      (note ? '<p class="note">' + note + '</p>' : '') +
+      '<div class="dock"><button class="cta' + (paid ? ' done' : '') + '" data-act="paid" aria-pressed="' + paid + '">' + I.check +
       '<span>' + (paid ? 'Оплачено' : 'Я оплатив') + '</span></button></div></main>';
   }
 
@@ -906,7 +993,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Core;
     });
     return list.map(function (b) {
       var pseudo = { name: b[1], color: 7, icon: 'b:' + b[0] };
-      return '<button class="chip" data-act="brand" data-val="' + b[0] + '" aria-pressed="' + (picked === b[0]) + '">' + tile(pseudo, 'xs') + '<span>' + esc(b[1]) + '</span></button>';
+      return '<button class="chip glass" data-act="brand" data-val="' + b[0] + '" aria-pressed="' + (picked === b[0]) + '">' + tile(pseudo, 'sm round') + '<span>' + esc(b[1]) + '</span></button>';
     }).join('');
   }
 
@@ -918,7 +1005,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Core;
     var b = formBrand(f), mode = f.icon === 'photo' && f.photo ? 'photo' : f.icon === 'letter' || !b ? 'letter' : 'brand';
     var opts = (b ? [['brand', 'Логотип']] : []).concat([['letter', 'Буква'], ['photo', 'Фото']]);
     var pseudo = { name: f.name || '?', color: f.color, icon: mode === 'brand' ? 'b:' + b[0] : mode, photo: f.photo };
-    return tile(pseudo, 'lg') + '<div class="seg3" role="group" aria-label="Іконка">' + opts.map(function (o) {
+    return tile(pseudo, 'lg') + '<div class="seg3 glass" role="group" aria-label="Іконка">' + opts.map(function (o) {
       return '<button data-act="icon" data-val="' + o[0] + '" aria-pressed="' + (mode === o[0]) + '">' + o[1] + '</button>';
     }).join('') + '</div>';
   }
@@ -945,7 +1032,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Core;
 
   function formHint(f) {
     var a = C.parseYmd(f.anchor);
-    if (a === null) return 'Вкажи дату наступної оплати — решту дат програма порахує сама.';
+    if (a === null) return 'Вкажи дату наступної оплати, і решту дат програма порахує сама.';
     var s = { anchor: f.anchor, period: f.period, every: f.every }, t = now();
     var list = a >= t ? [C.occ(s, 1), C.occ(s, 2), C.occ(s, 3)] : C.nextDates(s, t, 3);
     return (a >= t ? 'Далі: ' : 'Найближчі: ') + list.map(function (x) { return C.fmtDay(x, f.period === 'year'); }).join(', ');
@@ -969,33 +1056,33 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Core;
       return '<button data-act="color" data-val="' + i + '" aria-pressed="' + (f.color === i) + '" aria-label="' + COLOR_NAMES[i] + '" style="--c:' + p.c + ';--t:' + p.t + '">' + esc(L) + '</button>';
     }).join('');
     var del = !edit ? '' : ui.confirmDel ?
-      '<div class="confirm"><p>Видалити «' + esc(f.name) + '»?</p><div class="two"><button class="btn-line danger" data-act="del-yes">Видалити</button><button class="btn-line" data-act="del-no">Ні</button></div></div>' :
-      '<button class="btn-line danger" data-act="del">Видалити підписку</button>';
+      '<div class="confirm glass"><p>Видалити «' + esc(f.name) + '»?</p><div class="two"><button class="gbtn pill solid-bad" data-act="del-yes">Видалити</button><button class="gbtn pill glass" data-act="del-no">Ні</button></div></div>' :
+      '<button class="gbtn pill glass wide danger" data-act="del">Видалити підписку</button>';
 
     return '<main class="screen form">' +
-      bar('<a class="bar-l" href="' + (edit ? '#sub-' + esc(f.id) : '#') + '">Скасувати</a>', '') +
+      bar('<a class="gbtn pill glass" href="' + (edit ? '#sub-' + esc(f.id) : '#') + '">Скасувати</a>', '') +
       '<h1 class="ft">' + (edit ? 'Змінити' : 'Нова підписка') + '</h1>' +
       (edit ? '' : '<div class="brands" id="f-brands" aria-label="Популярні сервіси">' + brandChips(f) + '</div>') +
-      '<div class="fg">' +
+      '<div class="group glass">' +
       '<label class="field" for="f-name"><span class="fl">Назва</span><input id="f-name" type="text" autocomplete="off" autocapitalize="sentences" maxlength="40" placeholder="Напр. Netflix" value="' + esc(f.name) + '"></label>' +
       '<div class="field"><label class="fl" for="f-amount">Сума</label><input id="f-amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0" value="' + esc(f.amount) + '">' +
       '<div class="cur" role="group" aria-label="Валюта">' + curBtns + '</div></div></div>' +
       '<p class="hint" id="f-conv">' + esc(convHint(f)) + '</p>' +
       (ui.msg ? '<p class="msg ' + ui.msgKind + '" role="alert">' + esc(ui.msg) + '</p>' : '') +
-      '<h2 class="fh">Як часто платиш</h2><div class="fg">' + opts + every + '</div>' +
-      '<div class="fg"><label class="field pick" for="f-anchor"><span class="fl wide">Наступна оплата</span>' +
+      '<h2 class="sh">Як часто платиш</h2><div class="group glass">' + opts + every + '</div>' +
+      '<div class="group glass gap"><label class="field pick" for="f-anchor"><span class="fl wide">Наступна оплата</span>' +
       '<span class="val">' + (a === null ? 'Обрати' : C.fmtShort(a)) + I.chev + '</span>' +
       '<input id="f-anchor" type="date" value="' + esc(f.anchor) + '" aria-label="Дата наступної оплати"></label></div>' +
       '<p class="hint" id="f-hint">' + esc(formHint(f)) + '</p>' +
-      '<h2 class="fh">Іконка</h2><div class="ico" id="f-ico">' + iconSection(f) + '</div>' +
+      '<h2 class="sh">Іконка</h2><div class="ico" id="f-ico">' + iconSection(f) + '</div>' +
       '<input id="f-photo" type="file" accept="image/*" hidden>' +
-      '<h2 class="fh">Колір</h2><p class="hint">Для букви на плитці й позначок у календарі.</p>' +
+      '<h2 class="sh">Колір</h2><p class="hint top">Для букви на іконці й позначок у календарі.</p>' +
       '<div class="colors" role="group" aria-label="Колір">' + colors + '</div>' +
       del +
-      '<div class="bottom"><button class="btn" data-act="save">Зберегти</button></div></main>';
+      '<div class="dock"><button class="cta" data-act="save">Зберегти</button></div></main>';
   }
 
-  // ——— Резервна копія ———
+  // ——— Налаштування ———
 
   function ratesSection() {
     var src = rates.src;
@@ -1006,25 +1093,25 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Core;
     var manual = src !== 'manual' ? '' :
       '<label class="field" for="f-rusd"><span class="fl wide">Долар, $1 =</span><input id="f-rusd" class="num" type="text" inputmode="decimal" autocomplete="off" placeholder="0" value="' + esc(rateInput(rates.manual.USD)) + '"><span class="unit">₴</span></label>' +
       '<label class="field" for="f-reur"><span class="fl wide">Євро, €1 =</span><input id="f-reur" class="num" type="text" inputmode="decimal" autocomplete="off" placeholder="0" value="' + esc(rateInput(rates.manual.EUR)) + '"><span class="unit">₴</span></label>';
-    return '<h2 class="fh">Курс валют</h2><div class="fg">' + opts + manual + '</div>' +
+    return '<h2 class="sh">Курс валют</h2><div class="group glass">' + opts + manual + '</div>' +
       '<p class="hint" id="f-rinfo">' + esc(rateInfo()) + '</p>' +
-      (src === 'manual' ? '' : '<button class="btn-line" data-act="rrefresh">Оновити курс</button>');
+      (src === 'manual' ? '' : '<button class="gbtn pill glass wide" data-act="rrefresh">Оновити курс</button>');
   }
 
   function backupView() {
     var code = JSON.stringify({ v: 1, subs: db.subs });
     return '<main class="screen form">' + bar(BACK, '') +
       '<h1 class="ft">Налаштування</h1>' + ratesSection() +
-      '<h2 class="fh">Резервна копія</h2>' +
+      '<h2 class="sh">Резервна копія</h2>' +
       '<p class="text">Підписки зберігаються тільки на цьому телефоні. Скопіюй код і збережи його, наприклад, у Нотатках: з ним усе відновиться після перевстановлення чи на новому телефоні.</p>' +
-      '<button class="btn-line" data-act="copy">Скопіювати код</button>' +
+      '<button class="gbtn pill glass wide" data-act="copy">Скопіювати код</button>' +
       (ui.copyMsg ? '<p class="msg ' + ui.copyKind + '" role="status">' + esc(ui.copyMsg) + '</p>' : '') +
       '<div class="code" tabindex="0" aria-label="Код резервної копії">' + esc(code) + '</div>' +
-      '<h2 class="fh">Відновити з коду</h2>' +
-      '<textarea id="f-restore" class="ta" placeholder="Встав сюди код" aria-label="Код для відновлення">' + esc(ui.restoreText) + '</textarea>' +
-      '<button class="btn-line" data-act="restore">' + (ui.restoreArmed ? 'Так, замінити підписки' : 'Відновити підписки') + '</button>' +
+      '<h2 class="sh">Відновити з коду</h2>' +
+      '<textarea id="f-restore" class="ta glass" placeholder="Встав сюди код" aria-label="Код для відновлення">' + esc(ui.restoreText) + '</textarea>' +
+      '<button class="gbtn pill glass wide" data-act="restore">' + (ui.restoreArmed ? 'Так, замінити підписки' : 'Відновити підписки') + '</button>' +
       (ui.msg ? '<p class="msg ' + ui.msgKind + '" role="alert">' + esc(ui.msg) + '</p>' : '') +
-      (isStandalone() ? '' : '<h2 class="fh">Іконка на екрані «Додому»</h2><p class="text">Відкрий програму в Safari, натисни «Поділитися», потім «На екран „Додому“». Далі вона запускається як звичайний застосунок.</p>') +
+      (isStandalone() ? '' : '<h2 class="sh">Іконка на екрані «Додому»</h2><p class="text">Відкрий програму в Safari, натисни «Поділитися», потім «На екран „Додому“». Далі вона запускається як звичайний застосунок.</p>') +
       '</main>';
   }
 

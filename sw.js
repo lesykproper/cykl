@@ -1,8 +1,6 @@
 // Цикл — офлайн-режим: спершу мережа, без інтернету — збережена копія.
-var CACHE = 'cykl-v2';
-var ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.png',
-  './fonts/FixelText-Regular.woff2', './fonts/FixelText-SemiBold.woff2',
-  './fonts/FixelDisplay-Bold.woff2', './fonts/FixelDisplay-Black.woff2'];
+var CACHE = 'cykl-v3';
+var ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.png'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); }));

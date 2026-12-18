@@ -241,6 +241,30 @@ h1{font-size:34px;line-height:41px;font-weight:700;letter-spacing:.01em}
 .code{margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--fill1);font:12px/1.45 ui-monospace,Menlo,monospace;color:var(--ink2);overflow-wrap:anywhere;max-height:96px;overflow:auto;-webkit-user-select:all;user-select:all}
 .ta{display:block;width:100%;min-height:110px;border:0;border-radius:22px;padding:14px 16px;font-size:16px;line-height:1.4;resize:vertical;outline:none}
 
+/* Редактор фото: завжди темний, як обрізка у «Фото» на айфоні */
+html.locked,html.locked body{overflow:hidden}
+.crop{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:#000000;color:#FFFFFF;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);-webkit-user-select:none;user-select:none;touch-action:none}
+.crop :focus-visible{outline-color:#FFFFFF}
+.crop-bar{display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:4px 8px}
+.crop-btn{height:44px;padding:0 12px;font-size:17px;color:#FFFFFF}
+.crop-btn.done{font-weight:600;color:#FF9F0A}
+.crop-stage{position:relative;flex:1;overflow:hidden;touch-action:none;cursor:grab}
+.crop.moving .crop-stage{cursor:grabbing}
+.crop-img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;pointer-events:none}
+.crop-frame{position:absolute;overflow:hidden;border-radius:28%;box-shadow:0 0 0 1px rgba(255,255,255,.9),0 0 0 200vmax rgba(0,0,0,.62);pointer-events:none}
+.crop-frame i{position:absolute;background:rgba(255,255,255,.5);opacity:0;transition:opacity .2s}
+.crop-frame i:nth-child(-n+2){top:0;bottom:0;width:1px}
+.crop-frame i:nth-child(n+3){left:0;right:0;height:1px}
+.crop-frame i:nth-child(1){left:33.333%}
+.crop-frame i:nth-child(2){left:66.667%}
+.crop-frame i:nth-child(3){top:33.333%}
+.crop-frame i:nth-child(4){top:66.667%}
+.crop.moving .crop-frame i{opacity:1}
+.crop-tools{display:flex;align-items:center;gap:8px;padding:12px 8px 0}
+.crop-ic{width:44px;height:44px;flex:none;display:grid;place-items:center;color:#FFFFFF}
+.crop-zoom{flex:1;height:44px;margin:0;accent-color:#FFFFFF}
+.crop-tip{margin:6px 16px 14px;text-align:center;font-size:13px;line-height:18px;color:rgba(235,235,245,.6)}
+
 /* Акценти — останніми, щоб перебивали сірий текст */
 .hot{color:var(--acc-text);font-weight:600}
 .ok{color:var(--ok);font-weight:600}
@@ -521,7 +545,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Core;
     check: '<svg width="20" height="20" ' + SVG + ' stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
     list: '<svg width="18" height="18" ' + SVG + ' stroke-width="2.2"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>',
     cal: '<svg width="18" height="18" ' + SVG + ' stroke-width="2.2"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
-    more: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>'
+    more: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+    rot: '<svg width="24" height="24" ' + SVG + ' stroke-width="2"><path d="M4 5v5h5"/><path d="M4.9 14.5A8 8 0 1 0 6.6 6.4L4 10"/></svg>'
   };
 
   function uid() { return Math.random().toString(36).slice(2, 10); }
@@ -1039,24 +1064,192 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Core;
     }).join('') + '</div>';
   }
 
-  // Своє фото: квадрат 160×160, JPEG — кілька кілобайт у пам'яті телефона.
-  function readPhoto(file, done) {
+  // ——— Своє фото: редактор, як обрізка у «Фото» — посунути, збільшити, повернути ———
+  // Готова іконка — квадрат 192×192 у JPEG, кілька кілобайт у пам'яті телефона.
+  var cropper = null;
+
+  // Зменшує картинку кроками вдвічі, щоб краї не ставали «драбинкою».
+  function shrink(el, w, h, tw, th) {
+    var c = el, cw = w, ch = h;
+    while (cw / 2 >= tw && ch / 2 >= th) {
+      var n = document.createElement('canvas');
+      n.width = Math.round(cw / 2); n.height = Math.round(ch / 2);
+      var nx = n.getContext('2d');
+      nx.imageSmoothingQuality = 'high';
+      nx.drawImage(c, 0, 0, n.width, n.height);
+      c = n; cw = n.width; ch = n.height;
+    }
+    var o = document.createElement('canvas');
+    o.width = tw; o.height = th;
+    var ox = o.getContext('2d');
+    ox.imageSmoothingQuality = 'high';
+    ox.drawImage(c, 0, 0, tw, th);
+    return o;
+  }
+
+  // done(дані) — готове фото, done(null) — не вдалося, done(false) — скасував.
+  function openCropper(file, done) {
     var url = '', img = new Image();
     try { url = URL.createObjectURL(file); } catch (e) { done(null); return; }
-    img.onload = function () {
-      var S = 160, c = document.createElement('canvas'), w = img.naturalWidth, h = img.naturalHeight, m = Math.min(w, h), out = null;
-      c.width = c.height = S;
-      try {
-        var x = c.getContext('2d');
-        x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, S, S);
-        x.drawImage(img, (w - m) / 2, (h - m) / 2, m, m, 0, 0, S, S);
-        out = c.toDataURL('image/jpeg', 0.85);
-      } catch (e) { out = null; }
-      URL.revokeObjectURL(url);
-      done(out && out.indexOf('data:image/jpeg;base64,') === 0 ? out : null);
-    };
     img.onerror = function () { URL.revokeObjectURL(url); done(null); };
+    img.onload = function () {
+      var nw = img.naturalWidth, nh = img.naturalHeight, work = null;
+      if (nw && nh) {
+        // Робоча копія до 2048 точок по довшому боці: вистачає навіть для восьмикратного збільшення.
+        try {
+          var k = Math.min(1, 2048 / Math.max(nw, nh));
+          work = shrink(img, nw, nh, Math.max(1, Math.round(nw * k)), Math.max(1, Math.round(nh * k)));
+        } catch (e) { work = null; }
+      }
+      URL.revokeObjectURL(url);
+      if (work) cropUI(work, done); else done(null);
+    };
     img.src = url;
+  }
+
+  function cropUI(src, done) {
+    var W = src.width, H = src.height, F = 0, cx = 0, cy = 0, s = 0, min = 1, max = 8, x = 0, y = 0, rot = 0;
+    var pts = {}, g = null, raf = 0;
+    var root = document.createElement('div');
+    root.className = 'crop';
+    root.setAttribute('role', 'dialog');
+    root.setAttribute('aria-modal', 'true');
+    root.setAttribute('aria-label', 'Обрізати фото');
+    root.innerHTML = '<div class="crop-bar"><button class="crop-btn" data-crop="cancel">Скасувати</button>' +
+      '<button class="crop-btn done" data-crop="done">Готово</button></div>' +
+      '<div class="crop-stage"><div class="crop-frame"><i></i><i></i><i></i><i></i></div></div>' +
+      '<div class="crop-tools"><button class="crop-ic" data-crop="rot" aria-label="Повернути">' + I.rot + '</button>' +
+      '<input class="crop-zoom" type="range" min="0" max="1000" step="1" value="0" aria-label="Масштаб">' +
+      '<button class="crop-btn" data-crop="reset">Скинути</button></div>' +
+      '<p class="crop-tip">Тягни фото пальцем, а двома пальцями збільшуй.</p>';
+    var stage = root.querySelector('.crop-stage'), frame = root.querySelector('.crop-frame'), zoom = root.querySelector('.crop-zoom');
+    src.className = 'crop-img';
+    src.style.width = W + 'px';
+    src.style.height = H + 'px';
+    stage.insertBefore(src, frame);
+    document.body.appendChild(root);
+    document.documentElement.classList.add('locked');
+
+    // Фото завжди закриває рамку повністю — порожніх кутів на іконці не буває.
+    function clamp() {
+      s = Math.min(max, Math.max(min, s));
+      var sw = (rot % 180 ? H : W) * s, sh = (rot % 180 ? W : H) * s;
+      var mx = Math.max(0, (sw - F) / 2), my = Math.max(0, (sh - F) / 2);
+      x = Math.min(mx, Math.max(-mx, x));
+      y = Math.min(my, Math.max(-my, y));
+    }
+    function apply() {
+      raf = 0;
+      src.style.transform = 'translate(' + (cx + x) + 'px,' + (cy + y) + 'px) rotate(' + rot + 'deg) scale(' + s + ') translate(' + (-W / 2) + 'px,' + (-H / 2) + 'px)';
+      zoom.value = String(Math.round(Math.log(s / min) / Math.log(max / min) * 1000));
+    }
+    function later() { if (!raf) raf = requestAnimationFrame(apply); }
+    function layout() {
+      var r = stage.getBoundingClientRect(), nF = Math.max(120, Math.min(340, Math.min(r.width, r.height) - 48));
+      if (F) { var k = nF / F; s *= k; x *= k; y *= k; }
+      F = nF; cx = r.width / 2; cy = r.height / 2;
+      frame.style.width = frame.style.height = F + 'px';
+      frame.style.left = (cx - F / 2) + 'px';
+      frame.style.top = (cy - F / 2) + 'px';
+      min = F / Math.min(W, H); max = min * 8;
+      if (!s) s = min;
+      clamp(); apply();
+    }
+    // Точка під пальцями лишається під пальцями, коли збільшуєш.
+    function zoomAt(ns, px, py) {
+      ns = Math.min(max, Math.max(min, ns));
+      x = px - cx - (px - cx - x) * ns / s;
+      y = py - cy - (py - cy - y) * ns / s;
+      s = ns; clamp(); later();
+    }
+    function pos(e) { var r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+    function ids() { return Object.keys(pts); }
+    function mid() {
+      var l = ids(), sx = 0, sy = 0;
+      l.forEach(function (k) { sx += pts[k].x; sy += pts[k].y; });
+      return { x: sx / l.length, y: sy / l.length };
+    }
+    function spread() { var l = ids(), a = pts[l[0]], b = pts[l[1]]; return Math.sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y)); }
+    // Щоразу, як пальців стає більше чи менше, жест починається заново з поточного місця.
+    function snap() {
+      var n = ids().length;
+      if (!n) { g = null; root.classList.remove('moving'); return; }
+      g = { s: s, x: x, y: y, c: mid(), d: n > 1 ? spread() : 0 };
+      root.classList.add('moving');
+    }
+    stage.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      try { stage.setPointerCapture(e.pointerId); } catch (err) { /* не страшно */ }
+      pts[e.pointerId] = pos(e);
+      snap();
+    });
+    stage.addEventListener('pointermove', function (e) {
+      if (!pts[e.pointerId] || !g) return;
+      pts[e.pointerId] = pos(e);
+      var c = mid(), ns = g.s;
+      if (g.d && ids().length > 1) ns = Math.min(max, Math.max(min, g.s * spread() / g.d));
+      x = c.x - cx - (g.c.x - cx - g.x) * ns / g.s;
+      y = c.y - cy - (g.c.y - cy - g.y) * ns / g.s;
+      s = ns; clamp(); later();
+    });
+    function lift(e) { if (pts[e.pointerId]) { delete pts[e.pointerId]; snap(); } }
+    stage.addEventListener('pointerup', lift);
+    stage.addEventListener('pointercancel', lift);
+    stage.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      var p = pos(e);
+      zoomAt(s * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.002)), p.x, p.y);
+    }, { passive: false });
+    root.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+    root.addEventListener('gesturechange', function (e) { e.preventDefault(); });
+    zoom.addEventListener('input', function () { zoomAt(min * Math.pow(max / min, Number(zoom.value) / 1000), cx, cy); });
+
+    function close(out) {
+      window.removeEventListener('resize', layout);
+      document.removeEventListener('keydown', key, true);
+      document.documentElement.classList.remove('locked');
+      if (raf) cancelAnimationFrame(raf);
+      if (root.parentNode) root.parentNode.removeChild(root);
+      cropper = null;
+      done(out);
+    }
+    // Малюємо рамку вчетверо більшою, а потім зменшуємо — так іконка виходить чіткою.
+    function finish() {
+      var O = 192, T = O * 4, out = null;
+      try {
+        var a = document.createElement('canvas');
+        a.width = a.height = T;
+        var k = a.getContext('2d');
+        k.fillStyle = '#FFFFFF';
+        k.fillRect(0, 0, T, T);
+        k.imageSmoothingQuality = 'high';
+        k.translate(T / 2, T / 2);
+        k.scale(T / F, T / F);
+        k.translate(x, y);
+        k.rotate(rot * Math.PI / 180);
+        k.scale(s, s);
+        k.drawImage(src, -W / 2, -H / 2, W, H);
+        var o = shrink(a, T, T, O, O);
+        out = o.toDataURL('image/jpeg', 0.86);
+        if (out.length >= 60000) out = o.toDataURL('image/jpeg', 0.7);
+      } catch (e) { out = null; }
+      close(out && out.indexOf('data:image/jpeg;base64,') === 0 && out.length < 60000 ? out : null);
+    }
+    function key(e) { if (e.key === 'Escape') { e.preventDefault(); close(false); } }
+    root.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-crop]');
+      if (!b) return;
+      var act = b.getAttribute('data-crop');
+      if (act === 'cancel') close(false);
+      else if (act === 'done') finish();
+      else if (act === 'rot') { rot = (rot + 270) % 360; var t = x; x = y; y = -t; clamp(); later(); }
+      else if (act === 'reset') { rot = 0; s = min; x = 0; y = 0; clamp(); later(); }
+    });
+    window.addEventListener('resize', layout);
+    document.addEventListener('keydown', key, true);
+    cropper = { cancel: function () { close(false); } };
+    layout();
+    try { root.querySelector('[data-crop="done"]').focus({ preventScroll: true }); } catch (e) { /* не страшно */ }
   }
 
   function formHint(f) {
@@ -1318,8 +1511,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Core;
     if (e.target.id === 'f-photo' && ui.form) {
       var file = e.target.files && e.target.files[0], f = ui.form;
       if (!file) return;
-      readPhoto(file, function (data) {
-        if (ui.form !== f) return;
+      openCropper(file, function (data) {
+        if (ui.form !== f || data === false) return;
         if (data) { f.photo = data; f.icon = 'photo'; ui.msg = ''; }
         else { ui.msg = 'Не вдалося відкрити фото. Спробуй інше.'; ui.msgKind = 'hot'; }
         var fi = document.getElementById('f-ico');
@@ -1336,6 +1529,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Core;
   });
 
   window.addEventListener('hashchange', function () {
+    if (cropper) cropper.cancel();
     var r = route();
     if (!ui.form || ui.form.route !== r) { ui.form = null; ui.confirmDel = false; }
     if (r !== 'backup' && r !== 'restore') { ui.restoreArmed = false; ui.copyMsg = ''; }

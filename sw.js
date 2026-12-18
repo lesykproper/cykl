@@ -1,5 +1,5 @@
 // Цикл — офлайн-режим: спершу мережа, без інтернету — збережена копія.
-var CACHE = 'cykl-v4';
+var CACHE = 'cykl-v5';
 var ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.png'];
 
 self.addEventListener('install', function (e) {

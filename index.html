@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Цикл</title>
-<meta name="claude:search" content="Трекер підписок для iPhone у стилі рідкого скла, у світлій і темній темі, як на айфоні: сума до кінця місяця великими точковими цифрами, як на LED-табло, картки найближчих оплат, список із логотипами сервісів і календар, де під числом видно логотип того, хто спише гроші. Форма з сумою, валютою й періодом — щомісяця, кожні 4 тижні чи щороку, гривні за курсом monobank чи НБУ. Схоже на нагадувалку про рахунки.">
+<meta name="claude:search" content="Трекер підписок для iPhone у стилі рідкого скла, у світлій і темній темі, як на айфоні: сума до кінця місяця великими моноширинними цифрами, як у терміналі, картки найближчих оплат, список із логотипами сервісів і календар, де під числом видно логотип того, хто спише гроші. Форма з сумою, валютою й періодом — щомісяця, кожні 4 тижні чи щороку, гривні за курсом monobank чи НБУ. Схоже на нагадувалку про рахунки.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F2F2F7">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
@@ -19,7 +19,7 @@
 <style>
 /* Цикл. «Рідке скло» (як Liquid Glass в iOS) у двох темах — світлій і темній, як на айфоні.
    Сірі — системна палітра iOS, колір дають лише логотипи й один помаранчевий акцент для «скоро».
-   Головні числа — точками, як на LED-табло. */
+   Головні числа — великі моноширинні, як у терміналі. */
 :root{color-scheme:light dark;
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   /* темна */
@@ -27,7 +27,7 @@
   --acc:#FF9F0A;--acc-text:#FF9F0A;--acc-ink:#000000;--ok:#30D158;--bad:#FF453A;
   --gl-top:rgba(255,255,255,.10);--gl-bot:rgba(255,255,255,.04);--edge:rgba(255,255,255,.18);--edge-hi:rgba(255,255,255,.16);
   --fill1:rgba(255,255,255,.08);--fill2:rgba(255,255,255,.14);--fill3:rgba(255,255,255,.24);
-  --float:0 10px 30px rgba(0,0,0,.5);--fade:rgba(0,0,0,.82);--dot-off:rgba(255,255,255,.08);
+  --float:0 10px 30px rgba(0,0,0,.5);--fade:rgba(0,0,0,.82);
   --ring:#232325;--more:#3A3A3C;--out:#48484A;--logo-edge:transparent;--tabs-tint:rgba(28,28,30,.4);
   --bgimg:radial-gradient(110% 55% at 8% -8%,rgba(142,142,147,.30),transparent 62%),
     radial-gradient(80% 45% at 108% 36%,rgba(99,99,102,.20),transparent 60%),
@@ -38,7 +38,7 @@
   --acc:#FF9500;--acc-text:#B25000;--acc-ink:#FFFFFF;--ok:#248A3D;--bad:#D70015;
   --gl-top:rgba(255,255,255,.82);--gl-bot:rgba(255,255,255,.58);--edge:rgba(0,0,0,.07);--edge-hi:#FFFFFF;
   --fill1:rgba(0,0,0,.05);--fill2:rgba(0,0,0,.08);--fill3:rgba(0,0,0,.14);
-  --float:0 10px 30px rgba(0,0,0,.12);--fade:rgba(242,242,247,.9);--dot-off:rgba(0,0,0,.07);
+  --float:0 10px 30px rgba(0,0,0,.12);--fade:rgba(242,242,247,.9);
   --ring:#F9F9FB;--more:#D1D1D6;--out:#C7C7CC;--logo-edge:rgba(0,0,0,.10);--tabs-tint:rgba(255,255,255,.35);
   --bgimg:radial-gradient(110% 55% at 8% -8%,rgba(255,255,255,.95),transparent 62%),
     radial-gradient(80% 45% at 108% 36%,rgba(209,209,214,.55),transparent 60%),
@@ -48,7 +48,7 @@
   --acc:#FF9500;--acc-text:#B25000;--acc-ink:#FFFFFF;--ok:#248A3D;--bad:#D70015;
   --gl-top:rgba(255,255,255,.82);--gl-bot:rgba(255,255,255,.58);--edge:rgba(0,0,0,.07);--edge-hi:#FFFFFF;
   --fill1:rgba(0,0,0,.05);--fill2:rgba(0,0,0,.08);--fill3:rgba(0,0,0,.14);
-  --float:0 10px 30px rgba(0,0,0,.12);--fade:rgba(242,242,247,.9);--dot-off:rgba(0,0,0,.07);
+  --float:0 10px 30px rgba(0,0,0,.12);--fade:rgba(242,242,247,.9);
   --ring:#F9F9FB;--more:#D1D1D6;--out:#C7C7CC;--logo-edge:rgba(0,0,0,.10);--tabs-tint:rgba(255,255,255,.35);
   --bgimg:radial-gradient(110% 55% at 8% -8%,rgba(255,255,255,.95),transparent 62%),
     radial-gradient(80% 45% at 108% 36%,rgba(209,209,214,.55),transparent 60%),
@@ -89,16 +89,16 @@ h1{font-size:34px;line-height:41px;font-weight:700;letter-spacing:.01em}
 .stack{display:flex;flex:none}
 .stack>*{box-shadow:0 0 0 2px var(--ring)}
 .stack>*+*{margin-left:-8px}
-.more{height:26px;min-width:26px;padding:0 6px;border-radius:13px;display:grid;place-items:center;background:var(--more);font-size:12px;font-weight:600}
-.hc-num{display:flex;align-items:flex-end;gap:10px;margin-top:16px}
-.hc-u{padding-bottom:1px;font-size:22px;line-height:24px;font-weight:600;color:var(--ink2)}
+.more{position:relative;height:26px;min-width:26px;padding:0 6px;border-radius:13px;display:grid;place-items:center;background:var(--more);font-size:12px;font-weight:600}
+.hc-num{display:flex;align-items:baseline;gap:10px;margin-top:16px}
+.hc-u{font-size:22px;line-height:24px;font-weight:600;color:var(--ink2)}
 .hc-bot{display:flex;justify-content:space-between;gap:12px;margin-top:16px;padding-top:12px;border-top:.5px solid var(--sep);font-size:15px;color:var(--ink2)}
 .hc-bot b{color:var(--ink);font-weight:600}
 
-/* Числа точками */
-.dm{display:block;flex:none;color:var(--ink)}
-.dm circle{fill:currentColor}
-.dm .off{fill:var(--dot-off)}
+/* Великі числа: моноширинні, як у терміналі */
+.big{flex:none;font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-weight:600;letter-spacing:-.05em;white-space:nowrap;color:var(--ink)}
+.hc-num .big{font-size:64px;line-height:.8}
+.nc-row .big{font-size:76px;line-height:.8}
 
 /* «Найближчі»: картки, що гортаються вбік */
 .cards{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:0 16px 4px;scroll-snap-type:x mandatory;scrollbar-width:none}
@@ -182,7 +182,7 @@ h1{font-size:34px;line-height:41px;font-weight:700;letter-spacing:.01em}
 .next-card{margin-top:20px;padding:16px 18px 18px;border-radius:26px}
 .nc-l{font-size:15px;color:var(--ink2)}
 .nc-row{display:flex;align-items:flex-end;gap:16px;margin:16px 0}
-.nc-side{display:flex;flex-direction:column;gap:2px;padding-bottom:4px}
+.nc-side{display:flex;flex-direction:column;gap:2px}
 .nc-side b{font-size:22px;line-height:26px;font-weight:700}
 .nc-side span{font-size:15px;color:var(--ink2)}
 .next-card .st{font-size:15px}
@@ -779,34 +779,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Core;
     return window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
   }
 
-  // ——— Числа точками, як на LED-табло: світлі крапки — цифра, тьмяні — решта сітки ———
-  var DOT = {
-    '0': ['01110', '10001', '10011', '10101', '11001', '10001', '01110'],
-    '1': ['00100', '01100', '00100', '00100', '00100', '00100', '01110'],
-    '2': ['01110', '10001', '00001', '00010', '00100', '01000', '11111'],
-    '3': ['11111', '00010', '00100', '00010', '00001', '10001', '01110'],
-    '4': ['00010', '00110', '01010', '10010', '11111', '00010', '00010'],
-    '5': ['11111', '10000', '11110', '00001', '00001', '10001', '01110'],
-    '6': ['00110', '01000', '10000', '11110', '10001', '10001', '01110'],
-    '7': ['11111', '00001', '00010', '00100', '01000', '01000', '01000'],
-    '8': ['01110', '10001', '10001', '01110', '10001', '10001', '01110'],
-    '9': ['01110', '10001', '10001', '01111', '00001', '00010', '01100'],
-    '-': ['00000', '00000', '00000', '11111', '00000', '00000', '00000']
-  };
-  function dots(str, p, label) {
+  // ——— Великі числа: моноширинний шрифт, як у терміналі ———
+  function big(str, label) {
     str = String(str);
-    var cols = str.length * 6 - 1, w = cols * p, h = 7 * p, r = (p * 0.4).toFixed(2), out = '';
-    for (var i = 0; i < str.length; i++) {
-      var g = DOT[str.charAt(i)] || DOT['-'];
-      for (var y = 0; y < 7; y++) {
-        for (var x = 0; x < 6; x++) {
-          if (x === 5 && i === str.length - 1) continue;
-          var on = x < 5 && g[y].charAt(x) === '1';
-          out += '<circle cx="' + ((i * 6 + x) * p + p / 2) + '" cy="' + (y * p + p / 2) + '" r="' + r + '"' + (on ? '' : ' class="off"') + '/>';
-        }
-      }
-    }
-    return '<svg class="dm" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + esc(label || str) + '">' + out + '</svg>';
+    if (/^\d{4,}$/.test(str)) str = str.replace(/\B(?=(\d{3})+(?!\d))/g, '\u2009');
+    return '<span class="big" role="img" aria-label="' + esc(label || str) + '">' + esc(str) + '</span>';
   }
 
   // ——— Гроші ———
@@ -857,10 +834,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Core;
     else { num = String(md.due.length); unit = C.plural(md.due.length, 'оплата', 'оплати', 'оплат'); label = head + ' ще'; }
     var stack = db.subs.slice(0, 4).map(function (s) { return tile(s, 'sm round'); }).join('') +
       (db.subs.length > 4 ? '<span class="more">+' + (db.subs.length - 4) + '</span>' : '');
-    var p = Math.max(5, Math.min(9, Math.floor(190 / (num.length * 6 - 1))));
     return '<section class="hero-card glass"><div class="hc-top"><span class="hc-l">' + esc(label) + '</span>' +
       '<span class="stack" aria-hidden="true">' + stack + '</span></div>' +
-      '<div class="hc-num">' + dots(num, p, label + ' ' + num + ' ' + unit) + '<span class="hc-u">' + esc(unit) + '</span></div>' +
+      '<div class="hc-num">' + big(num, label + ' ' + num + ' ' + unit) + '<span class="hc-u">' + esc(unit) + '</span></div>' +
       (avg ? '<div class="hc-bot"><span>У середньому за місяць</span><b>' + (avg.conv ? '≈ ' : '') + esc(C.money(avg.sum, 'UAH')) + '</b></div>' : '') +
       '</section>';
   }
@@ -993,7 +969,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Core;
       '<header class="hero">' + tile(s, 'lg') + '<div><h1>' + esc(s.name) + '</h1><p>' + esc(meta) + '</p></div></header>';
     if (!nd.length) {
       return '<main class="screen">' + head + '<section class="next-card glass"><span class="nc-l">Наступна оплата</span>' +
-        '<div class="nc-row">' + dots('--', 11, 'Дату не внесено') + '<div class="nc-side"><b>Дату не внесено</b></div></div>' +
+        '<div class="nc-row">' + big('--', 'Дату не внесено') + '<div class="nc-side"><b>Дату не внесено</b></div></div>' +
         '<a class="link" href="#edit-' + esc(s.id) + '">Внести дату</a></section></main>';
     }
     var nt = nd[0], d = new Date(nt), st = status(s, nt, t), paid = st.cls === 'ok';
@@ -1001,7 +977,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Core;
     var note = [C.periodNote(s), rateNote(s)].filter(Boolean).join(' ');
     return '<main class="screen">' + head +
       '<section class="next-card glass"><span class="nc-l">Наступна оплата</span>' +
-      '<div class="nc-row">' + dots(String(d.getUTCDate()), 12, C.fmtLong(nt)) +
+      '<div class="nc-row">' + big(d.getUTCDate(), C.fmtLong(nt)) +
       '<div class="nc-side"><b>' + C.MONTHS_GEN[d.getUTCMonth()] + (d.getUTCFullYear() !== thisYear ? ' ' + d.getUTCFullYear() : '') + '</b>' +
       '<span>' + C.WD_FULL[d.getUTCDay()] + '</span></div></div>' +
       '<span class="st ' + st.cls + '"><i></i>' + st.text + '</span></section>' +
